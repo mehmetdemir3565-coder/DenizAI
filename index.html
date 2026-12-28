@@ -8,377 +8,430 @@
 
 <style>
 :root {
-    --bg: #0b1020;
-    --panel: #111a2e;
-    --panel2: #17233b;
-    --line: #263650;
-    --text: #eef5ff;
-    --muted: #9aabc4;
-    --blue: #38bdf8;
+    --bg:#0b1020;
+    --panel:#111a2e;
+    --panel2:#17233b;
+    --line:#263650;
+    --text:#eef5ff;
+    --muted:#9aabc4;
+    --blue:#38bdf8;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif;
-    height: 100vh;
-    overflow: hidden;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",Arial,sans-serif;
+    height:100vh;
+    overflow:hidden;
 }
 
-button, input, textarea {
-    font: inherit;
-}
+button,input,textarea,select { font:inherit; }
 
 button {
-    cursor: pointer;
-    border: 0;
-    border-radius: 10px;
-    padding: 11px 14px;
-    background: var(--blue);
-    color: #061321;
-    font-weight: bold;
+    cursor:pointer;
+    border:0;
+    border-radius:10px;
+    padding:11px 14px;
+    background:var(--blue);
+    color:#061321;
+    font-weight:bold;
 }
 
 button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+    opacity:.5;
+    cursor:not-allowed;
 }
 
 .app {
-    display: flex;
-    height: 100vh;
+    display:flex;
+    height:100vh;
 }
 
 .sidebar {
-    width: 280px;
-    background: #080e1c;
-    border-right: 1px solid var(--line);
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    flex-shrink: 0;
+    width:280px;
+    background:#080e1c;
+    border-right:1px solid var(--line);
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    flex-shrink:0;
 }
 
 .brand {
-    font-size: 25px;
-    font-weight: 800;
-    color: var(--blue);
+    font-size:25px;
+    font-weight:800;
+    color:var(--blue);
 }
 
 .brand small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 4px;
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-top:4px;
 }
 
 .new {
-    width: 100%;
-    background: #12334a;
-    color: #c9efff;
-    border: 1px solid #22516c;
-    text-align: left;
+    width:100%;
+    background:#12334a;
+    color:#c9efff;
+    border:1px solid #22516c;
+    text-align:left;
 }
 
 .side-label {
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1px;
 }
 
 .history {
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
 }
 
 .history-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    color: #d7e2f2;
-    text-align: left;
-    border: 1px solid transparent;
-    padding: 10px;
-    font-weight: 500;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:transparent;
+    color:#d7e2f2;
+    text-align:left;
+    border:1px solid transparent;
+    padding:10px;
+    font-weight:500;
 }
 
 .history-item.active,
 .history-item:hover {
-    background: var(--panel2);
-    border-color: var(--line);
+    background:var(--panel2);
+    border-color:var(--line);
 }
 
 .history-item span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex: 1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    flex:1;
 }
 
 .delete {
-    padding: 4px 7px;
-    background: transparent;
-    color: #9aabc4;
+    padding:4px 7px;
+    background:transparent;
+    color:var(--muted);
 }
 
 .sidebar-foot {
-    margin-top: auto;
-    color: var(--muted);
-    font-size: 11px;
-    line-height: 1.5;
+    margin-top:auto;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.5;
 }
 
 .main {
-    min-width: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
 }
 
 .topbar {
-    height: 64px;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    background: #0d1527;
+    min-height:64px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 24px;
+    background:#0d1527;
 }
 
 .status {
-    font-size: 12px;
-    color: #86efac;
+    font-size:12px;
+    color:#86efac;
 }
 
 .tabs {
-    display: flex;
-    gap: 8px;
-    padding: 12px 22px;
-    border-bottom: 1px solid var(--line);
-    background: #0d1527;
+    display:flex;
+    gap:8px;
+    padding:12px 22px;
+    border-bottom:1px solid var(--line);
+    background:#0d1527;
+    overflow-x:auto;
 }
 
 .tab {
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--line);
-    padding: 8px 13px;
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+    padding:8px 13px;
+    white-space:nowrap;
 }
 
 .tab.active {
-    background: #16314a;
-    color: #bcecff;
-    border-color: #27617e;
+    background:#16314a;
+    color:#bcecff;
+    border-color:#27617e;
 }
 
 .panel {
-    display: none;
-    flex: 1;
-    min-height: 0;
+    display:none;
+    flex:1;
+    min-height:0;
 }
 
 .panel.active {
-    display: flex;
-    flex-direction: column;
+    display:flex;
+    flex-direction:column;
 }
 
 #chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px;
-    max-width: 900px;
-    width: 100%;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    flex:1;
+    overflow-y:auto;
+    padding:24px;
+    max-width:900px;
+    width:100%;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
 }
 
 .msg {
-    max-width: 85%;
-    padding: 14px 17px;
-    border-radius: 15px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    max-width:85%;
+    padding:14px 17px;
+    border-radius:15px;
+    line-height:1.6;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
 }
 
 .msg.user {
-    align-self: flex-end;
-    background: #075985;
+    align-self:flex-end;
+    background:#075985;
 }
 
 .msg.bot {
-    align-self: flex-start;
-    background: var(--panel2);
-    border: 1px solid var(--line);
+    align-self:flex-start;
+    background:var(--panel2);
+    border:1px solid var(--line);
 }
 
 .msg img {
-    max-width: 260px;
-    display: block;
-    border-radius: 10px;
-    margin-bottom: 8px;
+    max-width:260px;
+    display:block;
+    border-radius:10px;
+    margin-bottom:8px;
 }
 
 .composer {
-    padding: 14px 20px 18px;
-    border-top: 1px solid var(--line);
-    background: #0d1527;
+    padding:14px 20px 18px;
+    border-top:1px solid var(--line);
+    background:#0d1527;
 }
 
 .composer-inner {
-    max-width: 900px;
-    margin: auto;
+    max-width:900px;
+    margin:auto;
 }
 
 .tools {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 9px;
-    color: var(--muted);
-    font-size: 12px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:9px;
+    color:var(--muted);
+    font-size:12px;
 }
 
 .inputrow {
-    display: flex;
-    gap: 9px;
+    display:flex;
+    gap:9px;
 }
 
 #message {
-    flex: 1;
-    min-width: 0;
-    background: #080f1e;
-    border: 1px solid #33445f;
-    color: white;
-    border-radius: 12px;
-    padding: 14px;
-    outline: none;
+    flex:1;
+    min-width:0;
+    background:#080f1e;
+    border:1px solid #33445f;
+    color:white;
+    border-radius:12px;
+    padding:14px;
+    outline:none;
 }
 
 #message:focus,
 textarea:focus {
-    border-color: var(--blue);
+    border-color:var(--blue);
 }
 
 .secondary {
-    background: #23334d;
-    color: #e5eefb;
-    border: 1px solid #3a4b67;
+    background:#23334d;
+    color:#e5eefb;
+    border:1px solid #3a4b67;
 }
 
 #preview {
-    display: none;
-    max-height: 65px;
-    margin-bottom: 8px;
-    border-radius: 8px;
+    display:none;
+    max-height:65px;
+    margin-bottom:8px;
+    border-radius:8px;
 }
 
 .feature {
-    padding: 30px;
-    overflow: auto;
-    max-width: 1000px;
-    width: 100%;
-    margin: 0 auto;
+    padding:30px;
+    overflow:auto;
+    max-width:1100px;
+    width:100%;
+    margin:0 auto;
 }
 
 .feature h2 {
-    margin: 0 0 8px;
+    margin:0 0 8px;
 }
 
 .hint {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
-    margin-bottom: 18px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+    margin-bottom:18px;
 }
 
 textarea {
-    width: 100%;
-    min-height: 110px;
-    resize: vertical;
-    background: #080f1e;
-    border: 1px solid #33445f;
-    color: white;
-    border-radius: 12px;
-    padding: 14px;
-    outline: none;
+    width:100%;
+    min-height:110px;
+    resize:vertical;
+    background:#080f1e;
+    border:1px solid #33445f;
+    color:white;
+    border-radius:12px;
+    padding:14px;
+    outline:none;
 }
 
 .feature-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-    align-items: center;
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+    align-items:center;
+    flex-wrap:wrap;
 }
 
 .result {
-    margin-top: 22px;
+    margin-top:22px;
 }
 
 .result img,
 .result video {
-    max-width: 100%;
-    max-height: 600px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
+    max-width:100%;
+    max-height:600px;
+    border-radius:14px;
+    border:1px solid var(--line);
 }
 
 .notice {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 12px;
-    white-space: pre-wrap;
+    color:var(--muted);
+    font-size:13px;
+    margin-top:12px;
+    white-space:pre-wrap;
+    line-height:1.6;
+}
+
+.video-modes {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+
+.mode {
+    flex:1;
+    min-width:180px;
+}
+
+.mode.active {
+    background:#075985;
+    color:white;
+    border:1px solid #38bdf8;
+}
+
+#sceneType,
+#videoDuration {
+    width:100%;
+    margin:8px 0 18px;
+    padding:12px;
+    color:white;
+    background:#080f1e;
+    border:1px solid #33445f;
+    border-radius:10px;
+}
+
+#animationOptions label {
+    display:block;
+    color:#cbd5e1;
+    font-size:13px;
+    margin-top:15px;
+}
+
+#videoProgress {
+    height:12px;
+    accent-color:#38bdf8;
+    margin-top:15px;
+}
+
+#animationCanvas {
+    border:1px solid #263650;
+}
+
+.download-link {
+    display:inline-block;
+    margin-top:12px;
+    color:#38bdf8;
+    font-weight:bold;
 }
 
 @media(max-width:760px) {
     .sidebar {
-        width: 76px;
-        padding: 12px 8px;
+        width:76px;
+        padding:12px 8px;
     }
 
     .brand {
-        font-size: 18px;
-        text-align: center;
+        font-size:18px;
+        text-align:center;
     }
 
     .brand small,
     .side-label,
     .history-item span,
     .sidebar-foot {
-        display: none;
+        display:none;
     }
 
     .history-item {
-        justify-content: center;
+        justify-content:center;
     }
 
     .topbar {
-        padding: 0 14px;
+        padding:0 14px;
     }
 
     .tabs {
-        padding: 10px;
-        overflow: auto;
+        padding:10px;
     }
 
     .feature {
-        padding: 20px 14px;
+        padding:20px 14px;
     }
 
     .msg {
-        max-width: 94%;
+        max-width:94%;
     }
 }
 </style>
@@ -434,13 +487,15 @@ textarea {
 
 </nav>
 
+<!-- SOHBET -->
+
 <section id="chatPanel" class="panel active">
 
     <div id="chat">
         <div class="msg bot">
             Merhaba! Ben DenizAI.
             Sorularını sorabilir, fotoğraf ekleyebilir
-            veya güncel haberleri araştırmamı isteyebilirsin.
+            veya güncel bilgileri araştırmamı isteyebilirsin.
         </div>
     </div>
 
@@ -493,6 +548,8 @@ textarea {
 
 </section>
 
+<!-- GÖRSEL -->
+
 <section id="imagePanel" class="panel">
 
     <div class="feature">
@@ -501,7 +558,8 @@ textarea {
 
         <p class="hint">
             Nasıl bir görsel istediğini ayrıntılı anlat.
-            Görsel üretimi model erişimine ve kullanım kotasına bağlıdır.
+            Görsel üretimi Cloudflare API erişimine ve kullanım
+            kotasına bağlıdır.
         </p>
 
         <textarea
@@ -514,39 +572,120 @@ textarea {
         </div>
 
         <div id="imageNotice" class="notice"></div>
-
         <div id="imageResult" class="result"></div>
 
     </div>
 
 </section>
 
+<!-- VİDEO -->
+
 <section id="videoPanel" class="panel">
 
     <div class="feature">
 
-        <h2>🎬 Video oluştur</h2>
+        <h2>🎬 DenizAI Video Stüdyosu</h2>
 
         <p class="hint">
-            Bu ilk sürüm modelin desteklediği kısa klipleri üretir.
-            1-2 dakikalık video için ayrı sahnelerin üretilip
-            birleştirilmesi gerekir.
+            İki farklı video oluşturma yöntemi.
+            Animasyon sistemi ücretsiz olarak tarayıcında çalışır.
         </p>
 
-        <textarea
-            id="videoPrompt"
-            placeholder="Örnek: Uzayda ilerleyen keşif gemisi, sinematik kamera hareketi..."
-        ></textarea>
+        <div class="video-modes">
 
-        <div class="feature-actions">
-            <button id="makeVideo">
-                Video üretimini başlat
+            <button id="animationMode" class="mode active">
+                🎨 Ücretsiz Animasyon
             </button>
+
+            <button id="aiMode" class="mode secondary">
+                🤖 Gerçek AI Video
+            </button>
+
         </div>
 
-        <div id="videoNotice" class="notice"></div>
+        <!-- ANİMASYON SEÇENEĞİ -->
 
-        <div id="videoResult" class="result"></div>
+        <div id="animationOptions">
+
+            <label>Video açıklaması</label>
+
+            <textarea
+                id="videoPrompt"
+                placeholder="Örnek: Uzayda ilerleyen bir keşif gemisi, yıldızlar, mor gezegenler ve hareketli kamera..."
+            ></textarea>
+
+            <label>Sahne türü</label>
+
+            <select id="sceneType">
+                <option value="auto">Otomatik</option>
+                <option value="space">Uzay</option>
+                <option value="nature">Doğa</option>
+                <option value="city">Şehir</option>
+                <option value="sea">Deniz</option>
+            </select>
+
+            <label>Video süresi</label>
+
+            <select id="videoDuration">
+                <option value="10">10 saniye</option>
+                <option value="30">30 saniye</option>
+                <option value="60">1 dakika</option>
+                <option value="120">2 dakika</option>
+            </select>
+
+            <div class="feature-actions">
+
+                <button id="makeVideo">
+                    ▶ Animasyonu oluştur
+                </button>
+
+                <button id="stopVideo" class="secondary" disabled>
+                    ■ Durdur
+                </button>
+
+            </div>
+
+            <div id="videoNotice" class="notice"></div>
+
+            <progress
+                id="videoProgress"
+                value="0"
+                max="100"
+                style="width:100%;display:none">
+            </progress>
+
+            <canvas
+                id="animationCanvas"
+                width="1280"
+                height="720"
+                style="width:100%;margin-top:15px;border-radius:12px;background:#080f1e;display:none">
+            </canvas>
+
+            <div id="videoResult" class="result"></div>
+
+        </div>
+
+        <!-- GERÇEK AI VİDEO -->
+
+        <div id="aiOptions" style="display:none">
+
+            <h3>🤖 Gerçek yapay zekâ videosu</h3>
+
+            <p class="hint">
+                Bu bölüm, yazdığın açıklamadan gerçek AI video
+                üretimi yapmak için ayrılmıştır.
+            </p>
+
+            <div class="notice">
+                Şu anda ücretsiz ve kullanılabilir bir video
+                API bağlantısı yapılandırılmadı.
+
+                Ücretli servise otomatik geçiş yapılmaz.
+
+                Şimdilik ücretsiz animasyon sistemini kullanabilirsin.
+            </div>
+
+        </div>
 
     </div>
 
@@ -557,15 +696,32 @@ textarea {
 
 <script>
 
+// ==========================================
+// DENIZAI GENEL SİSTEMİ
+// ==========================================
+
 const $ = id => document.getElementById(id);
 
-let chats = JSON.parse(
-    localStorage.getItem("denizai_chats") || "[]"
-);
+let chats = [];
+
+try {
+    chats = JSON.parse(
+        localStorage.getItem("denizai_chats") || "[]"
+    );
+
+    if (!Array.isArray(chats)) chats = [];
+} catch {
+    chats = [];
+}
 
 let currentId = null;
 let selectedImage = null;
 let selectedDataUrl = null;
+
+
+// ==========================================
+// SOHBET GEÇMİŞİ
+// ==========================================
 
 function save() {
     localStorage.setItem(
@@ -590,7 +746,6 @@ function newChat() {
     };
 
     chats.unshift(c);
-
     currentId = c.id;
 
     save();
@@ -602,7 +757,7 @@ function renderHistory() {
 
     $("history").innerHTML = "";
 
-    chats.sort((a, b) => b.updated - a.updated)
+    chats.sort((a,b) => b.updated - a.updated)
     .forEach(c => {
 
         const row = document.createElement("div");
@@ -612,7 +767,6 @@ function renderHistory() {
             (c.id === currentId ? " active" : "");
 
         const name = document.createElement("span");
-
         name.textContent = c.title || "Yeni sohbet";
 
         const del = document.createElement("button");
@@ -638,17 +792,14 @@ function renderHistory() {
             } else {
                 renderChat();
             }
-
         };
 
-        row.append(name, del);
+        row.append(name,del);
 
         row.onclick = () => openChat(c.id);
 
         $("history").append(row);
-
     });
-
 }
 
 function openChat(id) {
@@ -659,34 +810,31 @@ function openChat(id) {
     renderChat();
 
     showTab("chatPanel");
-
 }
 
 function renderChat() {
 
     const box = $("chat");
-
     box.innerHTML = "";
 
     const c = currentChat();
 
     if (!c) {
-
-        box.innerHTML =
-            '<div class="msg bot">Merhaba! Ben DenizAI. Nasıl yardımcı olayım?</div>';
-
+        addMessage(
+            "Merhaba! Ben DenizAI. Nasıl yardımcı olayım?",
+            "bot"
+        );
         return;
     }
 
     c.messages.forEach(m => {
-        addMessage(m.text, m.role, m.image, false);
+        addMessage(m.text,m.role,m.image,false);
     });
 
     box.scrollTop = box.scrollHeight;
-
 }
 
-function addMessage(text, role, image = null, scroll = true) {
+function addMessage(text,role,image=null,scroll=true) {
 
     const box = $("chat");
 
@@ -695,21 +843,15 @@ function addMessage(text, role, image = null, scroll = true) {
     el.className = "msg " + role;
 
     if (image) {
-
         const im = document.createElement("img");
-
         im.src = image;
-
         el.append(im);
-
     }
 
     const t = document.createElement("div");
-
     t.textContent = text;
 
     el.append(t);
-
     box.append(el);
 
     if (scroll) {
@@ -717,13 +859,17 @@ function addMessage(text, role, image = null, scroll = true) {
     }
 
     return el;
-
 }
+
+
+// ==========================================
+// SEKME SİSTEMİ
+// ==========================================
 
 function showTab(id) {
 
     document.querySelectorAll(".panel").forEach(p => {
-        p.classList.toggle("active", p.id === id);
+        p.classList.toggle("active",p.id === id);
     });
 
     document.querySelectorAll(".tab").forEach(b => {
@@ -737,14 +883,16 @@ function showTab(id) {
         id === "chatPanel" ? "Sohbet" :
         id === "imagePanel" ? "Görsel oluştur" :
         "Video oluştur";
-
 }
 
 document.querySelectorAll(".tab").forEach(b => {
-
     b.onclick = () => showTab(b.dataset.tab);
-
 });
+
+
+// ==========================================
+// FOTOĞRAF SEÇİMİ
+// ==========================================
 
 $("imageFile").onchange = async e => {
 
@@ -753,42 +901,43 @@ $("imageFile").onchange = async e => {
     if (!file) return;
 
     if (file.size > 8 * 1024 * 1024) {
-
         alert("Fotoğraf 8 MB'dan küçük olmalı.");
-
         e.target.value = "";
-
         return;
     }
 
-    const data = await new Promise((resolve, reject) => {
+    try {
 
-        const r = new FileReader();
+        const data = await new Promise((resolve,reject) => {
 
-        r.onload = () => resolve(r.result);
+            const r = new FileReader();
 
-        r.onerror = reject;
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
 
-        r.readAsDataURL(file);
+            r.readAsDataURL(file);
+        });
 
-    });
+        selectedDataUrl = data;
+        selectedImage = data.split(",")[1];
 
-    selectedDataUrl = data;
+        $("preview").src = data;
+        $("preview").style.display = "block";
+        $("fileName").textContent = file.name;
 
-    selectedImage = data.split(",")[1];
-
-    $("preview").src = data;
-
-    $("preview").style.display = "block";
-
-    $("fileName").textContent = file.name;
-
+    } catch {
+        alert("Fotoğraf okunamadı.");
+    }
 };
+
+
+// ==========================================
+// YAPAY ZEKA SOHBETİ
+// ==========================================
 
 async function sendMessage() {
 
     const input = $("message");
-
     const text = input.value.trim();
 
     if (!text && !selectedImage) return;
@@ -796,25 +945,24 @@ async function sendMessage() {
     if (!currentChat()) newChat();
 
     const c = currentChat();
-
     const img = selectedDataUrl;
 
     const userText = text ||
         "Bu fotoğraftaki soruyu inceleyip açıklar mısın?";
 
     c.messages.push({
-        role: "user",
-        text: userText,
-        image: img
+        role:"user",
+        text:userText,
+        image:img
     });
 
     c.updated = Date.now();
 
     if (c.messages.length === 1) {
-        c.title = userText.slice(0, 38);
+        c.title = userText.slice(0,38);
     }
 
-    addMessage(userText, "user", img);
+    addMessage(userText,"user",img);
 
     input.value = "";
 
@@ -839,30 +987,29 @@ async function sendMessage() {
     try {
 
         const history = c.messages.map(m => ({
-            rol: m.role === "user" ? "user" : "model",
-            metin: m.text
+            rol:m.role === "user" ? "user" : "model",
+            metin:m.text
         }));
 
         const res = await fetch("/sor", {
 
-            method: "POST",
+            method:"POST",
 
-            headers: {
-                "Content-Type": "application/json"
+            headers:{
+                "Content-Type":"application/json"
             },
 
-            body: JSON.stringify({
+            body:JSON.stringify({
 
-                gecmis: history,
+                gecmis:history,
 
-                resim: image,
+                resim:image,
 
-                resim_turu: "image/jpeg",
+                resim_turu:"image/jpeg",
 
-                web_search: $("webSearch").checked
+                web_search:$("webSearch").checked
 
             })
-
         });
 
         const data = await res.json();
@@ -870,53 +1017,60 @@ async function sendMessage() {
         loading.remove();
 
         if (!res.ok || data.hata) {
-            throw new Error(data.hata || "Sunucu hatası");
+            throw new Error(
+                data.hata || "Sunucu hatası"
+            );
         }
 
         c.messages.push({
-            role: "bot",
-            text: data.cevap
+            role:"bot",
+            text:data.cevap
         });
 
         c.updated = Date.now();
 
-        addMessage(data.cevap, "bot");
+        addMessage(data.cevap,"bot");
 
         save();
 
-    } catch (err) {
+    } catch(err) {
 
         loading.remove();
 
-        addMessage("Hata: " + err.message, "bot");
+        addMessage("Hata: " + err.message,"bot");
 
     } finally {
 
         $("send").disabled = false;
-
         input.focus();
-
     }
-
 }
 
 $("send").onclick = sendMessage;
 
 $("message").onkeydown = e => {
-
     if (e.key === "Enter") sendMessage();
-
 };
+
+
+// ==========================================
+// GÖRSEL OLUŞTURMA
+// ==========================================
 
 $("makeImage").onclick = async () => {
 
     const prompt = $("imagePrompt").value.trim();
 
-    if (!prompt) return;
+    if (!prompt) {
+        $("imageNotice").textContent =
+            "Önce bir açıklama yazmalısın.";
+        return;
+    }
 
     $("makeImage").disabled = true;
 
-    $("imageNotice").textContent = "Görsel hazırlanıyor…";
+    $("imageNotice").textContent =
+        "Görsel hazırlanıyor…";
 
     $("imageResult").innerHTML = "";
 
@@ -924,31 +1078,36 @@ $("makeImage").onclick = async () => {
 
         const r = await fetch("/gorsel", {
 
-            method: "POST",
+            method:"POST",
 
-            headers: {
-                "Content-Type": "application/json"
+            headers:{
+                "Content-Type":"application/json"
             },
 
-            body: JSON.stringify({ prompt })
-
+            body:JSON.stringify({prompt})
         });
 
         const d = await r.json();
 
         if (!r.ok || d.hata) {
-            throw Error(d.hata || "Üretim başarısız");
+            throw Error(d.hata || "Üretim başarısız.");
         }
 
         const img = document.createElement("img");
-
         img.src = d.image;
 
-        $("imageResult").append(img);
+        const download = document.createElement("a");
+        download.href = d.image;
+        download.download = "DenizAI-Gorsel.jpg";
+        download.textContent = "⬇ Görseli indir";
+        download.className = "download-link";
 
-        $("imageNotice").textContent = "Görsel hazır.";
+        $("imageResult").append(img,download);
 
-    } catch (e) {
+        $("imageNotice").textContent =
+            "Görsel hazır.";
+
+    } catch(e) {
 
         $("imageNotice").textContent =
             "Hata: " + e.message;
@@ -956,136 +1115,629 @@ $("makeImage").onclick = async () => {
     } finally {
 
         $("makeImage").disabled = false;
+    }
+};
 
+
+// ==========================================
+// VİDEO MODLARI
+// ==========================================
+
+$("animationMode").onclick = () => {
+
+    $("animationMode").classList.add("active");
+    $("aiMode").classList.remove("active");
+
+    $("animationOptions").style.display = "block";
+    $("aiOptions").style.display = "none";
+};
+
+$("aiMode").onclick = () => {
+
+    $("aiMode").classList.add("active");
+    $("animationMode").classList.remove("active");
+
+    $("animationOptions").style.display = "none";
+    $("aiOptions").style.display = "block";
+};
+
+
+// ==========================================
+// ANİMASYON MOTORU
+// ==========================================
+
+let animationRunning = false;
+let animationFrame = null;
+let mediaRecorder = null;
+let recordingChunks = [];
+let animationStarted = false;
+
+function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const time = elapsed / 1000;
+
+    // Arka plan
+
+    const gradient = ctx.createLinearGradient(0,0,0,h);
+
+    if (scene === "space") {
+        gradient.addColorStop(0,"#030617");
+        gradient.addColorStop(1,"#172554");
+    } else if (scene === "nature") {
+        gradient.addColorStop(0,"#60a5fa");
+        gradient.addColorStop(1,"#bbf7d0");
+    } else if (scene === "city") {
+        gradient.addColorStop(0,"#111827");
+        gradient.addColorStop(1,"#7c2d12");
+    } else {
+        gradient.addColorStop(0,"#0369a1");
+        gradient.addColorStop(1,"#0c4a6e");
     }
 
-};
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,w,h);
+
+
+    // ======================================
+    // UZAY SAHNESİ
+    // ======================================
+
+    if (scene === "space") {
+
+        // Yıldızlar
+
+        for (let i=0;i<120;i++) {
+
+            const x = (i*173.7)%w;
+            const y = (i*91.3)%(h*0.85);
+
+            const alpha =
+                0.45 + Math.sin(time*2+i)*0.35;
+
+            ctx.fillStyle =
+                `rgba(255,255,255,${alpha})`;
+
+            ctx.beginPath();
+            ctx.arc(x,y,2+(i%3),0,Math.PI*2);
+            ctx.fill();
+        }
+
+        // Gezegen
+
+        ctx.fillStyle = "#a78bfa";
+
+        ctx.beginPath();
+        ctx.arc(980,180,85,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#c4b5fd";
+        ctx.lineWidth = 16;
+
+        ctx.beginPath();
+        ctx.ellipse(
+            980,180,130,30,-0.25,0,Math.PI*2
+        );
+        ctx.stroke();
+
+        // Hareketli uzay gemisi
+
+        const shipX =
+            350 + Math.sin(time*1.3)*90;
+
+        const shipY =
+            400 + Math.sin(time*2)*25;
+
+        ctx.save();
+
+        ctx.translate(shipX,shipY);
+
+        ctx.fillStyle = "#e2e8f0";
+
+        ctx.beginPath();
+        ctx.moveTo(85,0);
+        ctx.lineTo(-55,-35);
+        ctx.lineTo(-35,0);
+        ctx.lineTo(-55,35);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.beginPath();
+        ctx.arc(10,0,13,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fb923c";
+
+        ctx.beginPath();
+        ctx.moveTo(-45,-10);
+        ctx.lineTo(-105,0);
+        ctx.lineTo(-45,10);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+
+    // ======================================
+    // DOĞA SAHNESİ
+    // ======================================
+
+    if (scene === "nature") {
+
+        // Güneş
+
+        ctx.fillStyle = "#facc15";
+
+        ctx.beginPath();
+        ctx.arc(1020,145,75,0,Math.PI*2);
+        ctx.fill();
+
+        // Dağlar
+
+        ctx.fillStyle = "#166534";
+
+        ctx.beginPath();
+        ctx.moveTo(0,530);
+        ctx.lineTo(280,240);
+        ctx.lineTo(580,530);
+        ctx.lineTo(850,280);
+        ctx.lineTo(1280,530);
+        ctx.lineTo(1280,720);
+        ctx.lineTo(0,720);
+        ctx.fill();
+
+        // Ağaçlar
+
+        for (let i=0;i<9;i++) {
+
+            const x = i*160+50;
+            const sway = Math.sin(time*2+i)*8;
+
+            ctx.fillStyle = "#713f12";
+            ctx.fillRect(x,490,25,150);
+
+            ctx.fillStyle = "#15803d";
+
+            ctx.beginPath();
+            ctx.arc(
+                x+12+sway,460,55,0,Math.PI*2
+            );
+            ctx.fill();
+        }
+    }
+
+
+    // ======================================
+    // ŞEHİR SAHNESİ
+    // ======================================
+
+    if (scene === "city") {
+
+        // Binalar
+
+        for (let i=0;i<12;i++) {
+
+            const x = i*115;
+            const bh = 170+(i*47%230);
+
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(x,h-bh,95,bh);
+
+            for (let j=0;j<8;j++) {
+
+                ctx.fillStyle =
+                    Math.sin(time+i+j)>-0.4
+                    ? "#facc15"
+                    : "#475569";
+
+                ctx.fillRect(
+                    x+15+(j%2)*40,
+                    h-bh+20+Math.floor(j/2)*45,
+                    15,20
+                );
+            }
+        }
+
+        // Hareket eden araba
+
+        const carX = ((time*180)%1450)-150;
+
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(carX,590,150,45);
+
+        ctx.fillStyle = "#0f172a";
+
+        ctx.beginPath();
+        ctx.arc(carX+35,640,18,0,Math.PI*2);
+        ctx.arc(carX+115,640,18,0,Math.PI*2);
+        ctx.fill();
+    }
+
+
+    // ======================================
+    // DENİZ SAHNESİ
+    // ======================================
+
+    if (scene === "sea") {
+
+        // Güneş
+
+        ctx.fillStyle = "#fde68a";
+
+        ctx.beginPath();
+        ctx.arc(1000,150,70,0,Math.PI*2);
+        ctx.fill();
+
+        // Dalgalar
+
+        for (let j=0;j<7;j++) {
+
+            ctx.beginPath();
+            ctx.moveTo(0,400+j*45);
+
+            for (let x=0;x<=w;x+=10) {
+
+                const y =
+                    400+j*45+
+                    Math.sin(
+                        x*0.012+time*2+j
+                    )*18;
+
+                ctx.lineTo(x,y);
+            }
+
+            ctx.strokeStyle =
+                j%2 ? "#38bdf8" : "#7dd3fc";
+
+            ctx.lineWidth = 7;
+            ctx.stroke();
+        }
+
+        // Tekne
+
+        const boatX =
+            400+Math.sin(time)*160;
+
+        const boatY =
+            340+Math.sin(time*2)*12;
+
+        ctx.fillStyle = "#78350f";
+
+        ctx.beginPath();
+        ctx.moveTo(boatX,boatY);
+        ctx.lineTo(boatX+180,boatY);
+        ctx.lineTo(boatX+150,boatY+55);
+        ctx.lineTo(boatX+35,boatY+55);
+        ctx.fill();
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(boatX+75,boatY-100,5,100);
+
+        ctx.beginPath();
+        ctx.moveTo(boatX+80,boatY-95);
+        ctx.lineTo(boatX+80,boatY-5);
+        ctx.lineTo(boatX+150,boatY-5);
+        ctx.fill();
+    }
+
+
+    // ======================================
+    // BAŞLIK VE BİLGİ
+    // ======================================
+
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(0,0,w,100);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 35px Segoe UI,Arial";
+
+    ctx.fillText(
+        prompt.slice(0,65),
+        45,60
+    );
+
+    ctx.font = "20px Segoe UI,Arial";
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+
+    ctx.fillText(
+        "DenizAI Animation Studio",
+        45,685
+    );
+}
+
+
+// ==========================================
+// ANİMASYON DURDURMA
+// ==========================================
+
+function stopAnimation() {
+
+    animationRunning = false;
+
+    if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+
+    if (
+        mediaRecorder &&
+        mediaRecorder.state !== "inactive"
+    ) {
+        mediaRecorder.stop();
+    }
+}
+
+$("stopVideo").onclick = stopAnimation;
+
+
+// ==========================================
+// VİDEO OLUŞTURMA
+// ==========================================
 
 $("makeVideo").onclick = async () => {
 
+    if (animationRunning) return;
+
     const prompt = $("videoPrompt").value.trim();
 
-    if (!prompt) return;
+    if (!prompt) {
+        $("videoNotice").textContent =
+            "Önce bir video açıklaması yazmalısın.";
+        return;
+    }
 
-    $("makeVideo").disabled = true;
+    const duration =
+        Number($("videoDuration").value);
 
-    $("videoNotice").textContent =
-        "Video işi başlatılıyor…";
+    const canvas = $("animationCanvas");
+    const ctx = canvas.getContext("2d");
 
-    $("videoResult").innerHTML = "";
+    if (
+        !canvas.captureStream ||
+        typeof MediaRecorder === "undefined"
+    ) {
+        $("videoNotice").textContent =
+            "Tarayıcın video kaydını desteklemiyor. Güncel Chrome veya Edge kullan.";
+        return;
+    }
+
+    // Sahne seçimi
+
+    let scene = $("sceneType").value;
+
+    if (scene === "auto") {
+
+        const p = prompt.toLocaleLowerCase("tr");
+
+        if (
+            /uzay|gezegen|roket|yıldız|astronot/.test(p)
+        ) {
+            scene = "space";
+        } else if (
+            /orman|doğa|ağaç|dağ|çiçek/.test(p)
+        ) {
+            scene = "nature";
+        } else if (
+            /şehir|araba|bina|sokak/.test(p)
+        ) {
+            scene = "city";
+        } else {
+            scene = "sea";
+        }
+    }
+
+    // Video formatı
+
+    const supportedTypes = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    const mimeType = supportedTypes.find(
+        type => MediaRecorder.isTypeSupported(type)
+    );
+
+    if (!mimeType) {
+        $("videoNotice").textContent =
+            "Tarayıcı uygun video formatını desteklemiyor.";
+        return;
+    }
+
+    recordingChunks = [];
+
+    const stream = canvas.captureStream(30);
 
     try {
 
-        const r = await fetch("/video", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({ prompt })
-
+        mediaRecorder = new MediaRecorder(stream,{
+            mimeType:mimeType,
+            videoBitsPerSecond:4000000
         });
 
-        const d = await r.json();
+    } catch(error) {
 
-        if (!r.ok || d.hata) {
-            throw Error(d.hata || "Başlatılamadı");
-        }
+        stream.getTracks().forEach(t => t.stop());
 
         $("videoNotice").textContent =
-            "Video üretiliyor. Bu işlem birkaç dakika sürebilir…";
+            "Video kaydı başlatılamadı: "+error.message;
 
-        let done = false;
-
-        while (!done) {
-
-            await new Promise(resolve =>
-                setTimeout(resolve, 10000)
-            );
-
-            const status = await fetch(
-                "/video-durum/" + d.job_id
-            );
-
-            const s = await status.json();
-
-            if (s.status === "done") {
-
-                const v = document.createElement("video");
-
-                v.controls = true;
-                v.src = s.url;
-
-                $("videoResult").append(v);
-
-                $("videoNotice").textContent = "Video hazır.";
-
-                done = true;
-
-            } else if (s.status === "error") {
-
-                throw Error(s.error || "Video üretilemedi");
-
-            }
-
-        }
-
-    } catch (e) {
-
-        $("videoNotice").textContent =
-            "Hata: " + e.message;
-
-    } finally {
-
-        $("makeVideo").disabled = false;
-
+        return;
     }
 
+    mediaRecorder.ondataavailable = event => {
+
+        if (event.data.size > 0) {
+            recordingChunks.push(event.data);
+        }
+    };
+
+    mediaRecorder.onstop = () => {
+
+        stream.getTracks().forEach(
+            track => track.stop()
+        );
+
+        const blob = new Blob(recordingChunks,{
+            type:mimeType
+        });
+
+        const url = URL.createObjectURL(blob);
+
+        const video = document.createElement("video");
+
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+
+        const download = document.createElement("a");
+
+        download.href = url;
+        download.download = "DenizAI-Animasyon.webm";
+        download.textContent = "⬇ Videoyu indir";
+        download.className = "download-link";
+
+        $("videoResult").replaceChildren(
+            video,
+            download
+        );
+
+        $("videoNotice").textContent =
+            "Video hazır! İndirip izleyebilirsin.";
+
+        $("makeVideo").disabled = false;
+        $("stopVideo").disabled = true;
+
+        $("videoProgress").style.display = "none";
+
+        mediaRecorder = null;
+    };
+
+    $("videoResult").innerHTML = "";
+
+    canvas.style.display = "block";
+
+    $("videoProgress").style.display = "block";
+    $("videoProgress").value = 0;
+
+    $("makeVideo").disabled = true;
+    $("stopVideo").disabled = false;
+
+    animationRunning = true;
+
+    const startTime = performance.now();
+
+    $("videoNotice").textContent =
+        "Animasyon kaydediliyor. Sayfayı kapatma.";
+
+    try {
+        mediaRecorder.start(1000);
+    } catch(error) {
+
+        animationRunning = false;
+        stream.getTracks().forEach(t => t.stop());
+
+        $("makeVideo").disabled = false;
+        $("stopVideo").disabled = true;
+
+        $("videoNotice").textContent =
+            "Kayıt başlatılamadı: "+error.message;
+
+        return;
+    }
+
+    function render(now) {
+
+        if (!animationRunning) return;
+
+        const elapsed = now-startTime;
+
+        const progress = Math.min(
+            100,
+            elapsed/(duration*1000)*100
+        );
+
+        $("videoProgress").value = progress;
+
+        drawAnimation(
+            ctx,
+            canvas,
+            scene,
+            prompt,
+            elapsed
+        );
+
+        if (elapsed >= duration*1000) {
+
+            animationRunning = false;
+
+            if (mediaRecorder &&
+                mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            }
+
+            return;
+        }
+
+        animationFrame =
+            requestAnimationFrame(render);
+    }
+
+    animationFrame =
+        requestAnimationFrame(render);
 };
+
+
+// ==========================================
+// SUNUCU DURUMU
+// ==========================================
 
 async function checkServer() {
 
     try {
 
         const r = await fetch("/health");
-
         const d = await r.json();
 
         $("serverStatus").textContent =
             d.api_key_configured
-                ? "● Sunucu bağlı"
-                : "● API anahtarı eksik";
+            ? "● Sunucu bağlı"
+            : "● API anahtarı eksik";
 
         $("serverStatus").style.color =
             d.api_key_configured
-                ? "#86efac"
-                : "#fca5a5";
+            ? "#86efac"
+            : "#fca5a5";
 
     } catch {
 
         $("serverStatus").textContent =
             "● Sunucuya bağlanılamadı";
 
-        $("serverStatus").style.color = "#fca5a5";
-
+        $("serverStatus").style.color =
+            "#fca5a5";
     }
-
 }
+
+
+// ==========================================
+// BAŞLANGIÇ
+// ==========================================
 
 if (chats.length) {
 
     currentId = chats[0].id;
 
     renderHistory();
-
     renderChat();
 
 } else {
 
     newChat();
-
 }
 
 checkServer();
