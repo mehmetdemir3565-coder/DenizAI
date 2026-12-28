@@ -18,300 +18,132 @@
     --muted:#9aabc4;
     --blue:#38bdf8;
 }
-
 * {box-sizing:border-box}
-
 body {
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
+    margin:0;background:var(--bg);color:var(--text);
     font-family:Arial,sans-serif;
 }
-
 button,input,textarea,select {font:inherit}
-
 button {
-    border:0;
-    border-radius:9px;
-    padding:11px 15px;
-    background:var(--blue);
-    color:#07111f;
-    font-weight:bold;
-    cursor:pointer;
+    border:0;border-radius:9px;padding:11px 15px;
+    background:var(--blue);color:#07111f;
+    font-weight:bold;cursor:pointer;
 }
-
 button:hover {filter:brightness(1.12)}
 button:disabled {opacity:.5;cursor:not-allowed}
-
 input,textarea,select {
-    background:var(--panel2);
-    color:var(--text);
-    border:1px solid var(--line);
-    border-radius:9px;
-    padding:12px;
+    background:var(--panel2);color:var(--text);
+    border:1px solid var(--line);border-radius:9px;padding:12px;
 }
-
 .app {display:flex;min-height:100vh}
-
 .sidebar {
-    width:250px;
-    background:var(--panel);
-    border-right:1px solid var(--line);
-    padding:18px;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
+    width:250px;background:var(--panel);
+    border-right:1px solid var(--line);padding:18px;
+    display:flex;flex-direction:column;gap:12px;
 }
-
-.logo {
-    font-size:25px;
-    font-weight:bold;
-    color:var(--blue);
-    margin-bottom:15px;
-}
-
+.logo {font-size:25px;font-weight:bold;color:var(--blue);margin-bottom:15px}
 .side-button {
-    width:100%;
-    text-align:left;
-    background:var(--panel2);
-    color:var(--text);
+    width:100%;text-align:left;background:var(--panel2);color:var(--text);
 }
-
-.side-button.active {
-    background:var(--blue);
-    color:#07111f;
-}
-
-.history {
-    margin-top:15px;
-    overflow:auto;
-}
-
+.side-button.active {background:var(--blue);color:#07111f}
+.history {margin-top:15px;overflow:auto}
 .history-item {
-    padding:11px;
-    border-radius:8px;
-    cursor:pointer;
-    color:var(--muted);
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
+    padding:11px;border-radius:8px;cursor:pointer;
+    color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-
 .history-item:hover {background:var(--panel2)}
-
-.main {
-    flex:1;
-    min-width:0;
-    padding:25px;
-}
-
+.main {flex:1;min-width:0;padding:25px}
 .topbar {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    margin-bottom:20px;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin-bottom:20px;
 }
-
 .panel {display:none}
 .panel.active {display:block}
-
 .card {
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:15px;
-    padding:20px;
-    margin-bottom:18px;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:15px;padding:20px;margin-bottom:18px;
 }
-
 .chat {
-    height:60vh;
-    overflow:auto;
-    display:flex;
-    flex-direction:column;
-    gap:13px;
-    padding:10px 0;
+    height:60vh;overflow:auto;display:flex;
+    flex-direction:column;gap:13px;padding:10px 0;
 }
-
 .message {
-    padding:13px 16px;
-    border-radius:13px;
-    max-width:85%;
-    white-space:pre-wrap;
-    line-height:1.5;
-    overflow-wrap:anywhere;
+    padding:13px 16px;border-radius:13px;
+    max-width:85%;white-space:pre-wrap;line-height:1.5;
 }
-
-.user {
-    background:#16476a;
-    align-self:flex-end;
-}
-
-.ai {
-    background:var(--panel2);
-    align-self:flex-start;
-}
-
-.chat-input {
-    display:flex;
-    gap:10px;
-}
-
-.chat-input textarea {
-    flex:1;
-    resize:vertical;
-    min-height:48px;
-}
-
+.user {background:#16476a;align-self:flex-end}
+.ai {background:var(--panel2);align-self:flex-start}
+.chat-input {display:flex;gap:10px}
+.chat-input textarea {flex:1;resize:vertical;min-height:48px}
 .preview-image {
-    max-width:180px;
-    max-height:140px;
-    border-radius:10px;
-    margin-top:8px;
+    max-width:180px;max-height:140px;border-radius:10px;margin-top:8px;
 }
-
-#imageResult img {
-    max-width:100%;
-    border-radius:12px;
-    margin-top:15px;
-}
-
+#imageResult img {max-width:100%;border-radius:12px;margin-top:15px}
 .muted {color:var(--muted)}
 .small {font-size:13px}
 
 /* SATRANÇ */
 
 .chess-layout {
-    display:flex;
-    flex-wrap:wrap;
-    gap:25px;
-    align-items:flex-start;
+    display:flex;flex-wrap:wrap;gap:25px;align-items:flex-start;
 }
-
 .chess-board {
-    width:min(78vw,520px);
-    aspect-ratio:1;
-    display:grid;
-    grid-template-columns:repeat(8,minmax(0,1fr));
+    width:min(78vw,520px);aspect-ratio:1;
+    display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
     grid-template-rows:repeat(8,minmax(0,1fr));
-    border:6px solid #35445c;
-    border-radius:8px;
-    overflow:hidden;
-    box-shadow:0 12px 35px #0008;
+    border:6px solid #35445c;border-radius:8px;
+    overflow:hidden;box-shadow:0 12px 35px #0008;
 }
-
 .square {
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    min-width:0;
-    min-height:0;
-    cursor:pointer;
-    user-select:none;
-    position:relative;
-    overflow:hidden;
+    display:flex;justify-content:center;align-items:center;
+    min-width:0;min-height:0;cursor:pointer;user-select:none;
+    position:relative;overflow:hidden;
 }
-
 .light {background:#f0d9b5}
 .dark {background:#b58863}
-
-.square.selected {
-    background:#f6d365 !important;
-}
-
-.square.lastmove {
-    background:#cdd36a;
-}
-
+.square.selected {background:#f6d365!important}
+.square.lastmove {background:#cdd36a}
 .square.possible::after {
-    content:"";
-    width:24%;
-    height:24%;
-    border-radius:50%;
-    background:#173c27aa;
-    position:absolute;
-    z-index:1;
+    content:"";width:24%;height:24%;border-radius:50%;
+    background:#173c27aa;position:absolute;z-index:1;
 }
-
 .square.possible.has-piece::after {
-    width:88%;
-    height:88%;
-    background:transparent;
+    width:88%;height:88%;background:transparent;
     border:5px solid #173c27aa;
 }
-
-/* TAMAMEN DOLU TAŞLAR */
-
 .piece {
-    position:relative;
-    z-index:2;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    width:100%;
-    height:100%;
+    position:relative;z-index:2;display:flex;
+    justify-content:center;align-items:center;
+    width:100%;height:100%;
     font-family:"Segoe UI Symbol","DejaVu Sans",Arial,sans-serif;
     font-size:clamp(25px,5vw,57px);
-    line-height:1;
-    pointer-events:none;
-    font-weight:normal;
+    line-height:1;pointer-events:none;
 }
-
 .white-piece {
-    color:#ffffff;
+    color:#fff;
     -webkit-text-stroke:0;
-    text-shadow:none;
+    text-shadow:0 1px 2px #333;
 }
-
 .black-piece {
-    color:#000000;
+    color:#111;
     -webkit-text-stroke:0;
     text-shadow:none;
 }
-
-.chess-side {
-    flex:1;
-    min-width:220px;
-}
-
-.chess-side select {
-    width:100%;
-    margin:6px 0 12px;
-}
-
+.chess-side {flex:1;min-width:220px}
+.chess-side select {width:100%;margin:6px 0 12px}
 .chess-side button {margin:4px 3px 4px 0}
-
 #moveHistory {
-    height:180px;
-    overflow:auto;
-    background:var(--panel2);
-    padding:12px;
-    border-radius:9px;
-    line-height:1.8;
+    height:180px;overflow:auto;background:var(--panel2);
+    padding:12px;border-radius:9px;line-height:1.8;
 }
-
 .status {
-    padding:12px;
-    border-radius:9px;
-    background:var(--panel2);
-    margin:12px 0;
-    line-height:1.5;
+    padding:12px;border-radius:9px;background:var(--panel2);
+    margin:12px 0;line-height:1.5;
 }
-
 @media(max-width:750px) {
-    .sidebar {
-        width:75px;
-        padding:10px;
-    }
-
+    .sidebar {width:75px;padding:10px}
     .logo {font-size:16px}
-
-    .side-button {
-        font-size:11px;
-        padding:10px 5px;
-        text-align:center;
-    }
-
+    .side-button {font-size:11px;padding:10px 5px;text-align:center}
     .history {display:none}
     .main {padding:12px}
     .chat {height:55vh}
@@ -321,210 +153,122 @@ input,textarea,select {
 </head>
 
 <body>
-
 <div class="app">
 
 <aside class="sidebar">
-
     <div class="logo">DenizAI</div>
 
-    <button class="side-button active" data-panel="chatPanel">
-        💬 Sohbet
-    </button>
+    <button class="side-button active" data-panel="chatPanel">💬 Sohbet</button>
+    <button class="side-button" data-panel="imagePanel">🎨 Görsel Oluştur</button>
+    <button class="side-button" data-panel="chessPanel">♟️ Satranç</button>
 
-    <button class="side-button" data-panel="imagePanel">
-        🎨 Görsel Oluştur
-    </button>
-
-    <button class="side-button" data-panel="chessPanel">
-        ♟️ Satranç
-    </button>
-
-    <button id="newChatButton" class="side-button">
-        ＋ Yeni Sohbet
-    </button>
+    <button id="newChatButton" class="side-button">＋ Yeni Sohbet</button>
 
     <div class="muted small">Sohbet geçmişi</div>
-
     <div id="history" class="history"></div>
-
 </aside>
 
 <main class="main">
 
 <div class="topbar">
     <h2 id="pageTitle">DenizAI Sohbet</h2>
-    <span id="serverStatus" class="muted small">
-        Sunucu kontrol ediliyor...
-    </span>
+    <span id="serverStatus" class="muted small">Sunucu kontrol ediliyor...</span>
 </div>
 
-<!-- SOHBET -->
-
 <section id="chatPanel" class="panel active">
-
     <div class="card">
-
         <div id="chat" class="chat"></div>
-
         <div id="preview"></div>
 
         <div class="chat-input">
-
-            <textarea id="message"
-                placeholder="DenizAI'ya bir şey sor..."></textarea>
-
+            <textarea id="message" placeholder="DenizAI'ya bir şey sor..."></textarea>
             <button id="send">Gönder</button>
-
         </div>
 
         <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">
-
             <input type="file" id="imageFile" accept="image/*" hidden>
-
-            <button type="button" id="uploadButton">
-                📷 Fotoğraf ekle
-            </button>
-
+            <button type="button" id="uploadButton">📷 Fotoğraf ekle</button>
             <label class="small">
-                <input type="checkbox" id="webSearch">
-                İnternette ara
+                <input type="checkbox" id="webSearch"> İnternette ara
             </label>
-
             <span id="fileName" class="muted small"></span>
-
         </div>
-
     </div>
-
 </section>
-
-<!-- GÖRSEL OLUŞTURMA -->
 
 <section id="imagePanel" class="panel">
-
     <div class="card">
-
         <h2>🎨 Görsel Oluştur</h2>
+        <p class="muted">Nasıl bir görsel istediğini anlat.</p>
 
-        <p class="muted">
-            Nasıl bir görsel istediğini anlat.
-        </p>
-
-        <textarea id="imagePrompt"
-            style="width:100%;min-height:120px"
-            placeholder="Örneğin: Uzayda uçan sevimli bir robot..."></textarea>
+        <textarea id="imagePrompt" style="width:100%;min-height:120px"
+        placeholder="Örneğin: Uzayda uçan sevimli bir robot..."></textarea>
 
         <br><br>
-
         <button id="makeImage">Görsel Oluştur</button>
-
         <p id="imageNotice" class="muted"></p>
-
         <div id="imageResult"></div>
-
     </div>
-
 </section>
 
-<!-- SATRANÇ -->
-
 <section id="chessPanel" class="panel">
-
     <div class="card">
-
         <h2>♟️ DenizAI Satranç</h2>
-
-        <p class="muted">
-            Arkadaşınla veya bilgisayara karşı satranç oyna.
-        </p>
+        <p class="muted">Bilgisayara karşı veya iki kişilik satranç oyna.</p>
 
         <div class="chess-layout">
-
             <div>
                 <div id="chessBoard" class="chess-board"></div>
             </div>
 
             <div class="chess-side">
-
                 <label>Oyun modu</label>
-
                 <select id="gameMode">
-
-                    <option value="computer">
-                        Bilgisayara karşı
-                    </option>
-
-                    <option value="two">
-                        İki kişilik
-                    </option>
-
+                    <option value="computer">Bilgisayara karşı</option>
+                    <option value="two">İki kişilik</option>
                 </select>
 
                 <div id="computerSettings">
-
                     <label>Taş rengin</label>
-
                     <select id="humanColor">
-
                         <option value="w">Beyaz</option>
                         <option value="b">Siyah</option>
-
                     </select>
 
                     <label>Bilgisayar seviyesi</label>
-
                     <select id="difficulty">
-
                         <option value="1">Kolay</option>
-                        <option value="5" selected>Orta</option>
-                        <option value="10">Zor</option>
-
+                        <option value="2" selected>Orta</option>
+                        <option value="3">Zor</option>
                     </select>
-
                 </div>
 
-                <div id="chessStatus" class="status">
-                    Beyazın sırası.
-                </div>
+                <div id="chessStatus" class="status">Beyazın sırası.</div>
 
                 <button id="newGame">↻ Yeni Oyun</button>
-
                 <button id="undoMove">↶ Geri Al</button>
 
                 <h3>Hamle geçmişi</h3>
-
                 <div id="moveHistory"></div>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
 </main>
 </div>
 
 <script>
-
 const $ = id => document.getElementById(id);
 
 /* SEKME SİSTEMİ */
 
 document.querySelectorAll(".side-button[data-panel]").forEach(button => {
-
     button.addEventListener("click", () => {
-
-        document.querySelectorAll(".side-button[data-panel]")
-            .forEach(b => b.classList.remove("active"));
-
+        document.querySelectorAll(".side-button[data-panel]").forEach(b => b.classList.remove("active"));
         button.classList.add("active");
 
-        document.querySelectorAll(".panel")
-            .forEach(p => p.classList.remove("active"));
-
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
         $(button.dataset.panel).classList.add("active");
 
         const titles = {
@@ -534,14 +278,17 @@ document.querySelectorAll(".side-button[data-panel]").forEach(button => {
         };
 
         $("pageTitle").textContent = titles[button.dataset.panel];
-
     });
-
 });
 
 /* SOHBET SİSTEMİ */
 
-let chats = JSON.parse(localStorage.getItem("denizai_chats") || "[]");
+let chats = [];
+try {
+    chats = JSON.parse(localStorage.getItem("denizai_chats") || "[]");
+} catch(error) {
+    chats = [];
+}
 
 let currentChat = null;
 let selectedImage = null;
@@ -551,7 +298,6 @@ function saveChats() {
 }
 
 function createChat() {
-
     currentChat = {
         id:crypto.randomUUID(),
         title:"Yeni sohbet",
@@ -560,31 +306,23 @@ function createChat() {
     };
 
     chats.unshift(currentChat);
-
     saveChats();
     renderHistory();
     renderChat();
-
 }
 
 function renderHistory() {
-
     $("history").innerHTML = "";
 
     chats.forEach(chat => {
-
         const item = document.createElement("div");
-
         item.className = "history-item";
         item.textContent = chat.title;
 
         item.onclick = () => {
-
             currentChat = chat;
-
             renderChat();
             renderHistory();
-
         };
 
         if(currentChat && currentChat.id === chat.id) {
@@ -592,88 +330,61 @@ function renderHistory() {
         }
 
         $("history").appendChild(item);
-
     });
-
 }
 
 function renderChat() {
-
     $("chat").innerHTML = "";
-
     if(!currentChat) return;
 
     currentChat.messages.forEach(msg => {
-
         const div = document.createElement("div");
-
-        div.className = "message " +
-            (msg.role === "user" ? "user" : "ai");
-
+        div.className = "message " + (msg.role === "user" ? "user" : "ai");
         div.textContent = msg.text || "";
 
         if(msg.image) {
-
             const img = document.createElement("img");
-
             img.src = msg.image;
             img.className = "preview-image";
-
             div.appendChild(document.createElement("br"));
             div.appendChild(img);
-
         }
 
         $("chat").appendChild(div);
-
     });
 
     $("chat").scrollTop = $("chat").scrollHeight;
-
 }
 
 $("newChatButton").onclick = createChat;
-
 $("uploadButton").onclick = () => $("imageFile").click();
 
 $("imageFile").addEventListener("change", event => {
-
     const file = event.target.files[0];
-
     if(!file) return;
 
     const reader = new FileReader();
 
     reader.onload = () => {
-
         selectedImage = reader.result;
-
         $("preview").innerHTML = "";
 
         const img = document.createElement("img");
-
         img.src = selectedImage;
         img.className = "preview-image";
 
         $("preview").appendChild(img);
-
         $("fileName").textContent = file.name;
-
     };
 
     reader.readAsDataURL(file);
-
 });
 
 async function sendMessage() {
-
     const text = $("message").value.trim();
 
     if(!text && !selectedImage) return;
-
     if(!currentChat) createChat();
-
-    const chatId = currentChat.id;
 
     const userMessage = {
         role:"user",
@@ -699,41 +410,23 @@ async function sendMessage() {
     saveChats();
 
     const loading = document.createElement("div");
-
     loading.className = "message ai";
     loading.textContent = "DenizAI düşünüyor...";
-
     $("chat").appendChild(loading);
 
     try {
-
         const response = await fetch("/sor", {
-
             method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
+            headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
-
                 gecmis:currentChat.messages.map(m => ({
                     rol:m.role === "user" ? "user" : "model",
                     metin:m.text
                 })),
-
-                resim:imageToSend
-                    ? imageToSend.split(",")[1]
-                    : null,
-
-                resim_turu:imageToSend
-                    ? imageToSend.split(";")[0].split(":")[1]
-                    : "image/jpeg",
-
+                resim:imageToSend ? imageToSend.split(",")[1] : null,
+                resim_turu:"image/jpeg",
                 web_search:$("webSearch").checked
-
             })
-
         });
 
         const data = await response.json();
@@ -742,98 +435,55 @@ async function sendMessage() {
             throw new Error(data.error || data.hata || "Sunucu hatası");
         }
 
-        const answer =
-            data.cevap ||
-            data.response ||
-            data.text ||
-            data.message ||
-            "Yanıt alınamadı.";
+        const answer = data.cevap || data.response || data.text || data.message || "Yanıt alınamadı.";
 
-        const targetChat = chats.find(c => c.id === chatId);
-
-        if(!targetChat) return;
-
-        targetChat.messages.push({
+        currentChat.messages.push({
             role:"assistant",
             text:answer
         });
 
         saveChats();
-
-        if(currentChat.id === chatId) {
-            renderChat();
-        }
+        renderChat();
 
     } catch(error) {
+        currentChat.messages.push({
+            role:"assistant",
+            text:"Hata: " + error.message
+        });
 
-        const targetChat = chats.find(c => c.id === chatId);
-
-        if(targetChat) {
-
-            targetChat.messages.push({
-                role:"assistant",
-                text:"Hata: " + error.message
-            });
-
-            saveChats();
-
-            if(currentChat.id === chatId) {
-                renderChat();
-            }
-
-        }
-
+        saveChats();
+        renderChat();
     }
-
 }
 
 $("send").onclick = sendMessage;
 
 $("message").addEventListener("keydown", event => {
-
     if(event.key === "Enter" && !event.shiftKey) {
-
         event.preventDefault();
-
         sendMessage();
-
     }
-
 });
 
 /* GÖRSEL OLUŞTURMA */
 
 $("makeImage").onclick = async () => {
-
     const prompt = $("imagePrompt").value.trim();
 
     if(!prompt) {
-
-        $("imageNotice").textContent =
-            "Önce bir görsel açıklaması yaz.";
-
+        $("imageNotice").textContent = "Önce bir görsel açıklaması yaz.";
         return;
-
     }
 
     $("makeImage").disabled = true;
-
     $("imageNotice").textContent = "Görsel hazırlanıyor...";
-
     $("imageResult").innerHTML = "";
 
     try {
-
         const response = await fetch("/gorsel", {
-
             method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
+            headers:{"Content-Type":"application/json"},
             body:JSON.stringify({prompt})
-
         });
 
         const data = await response.json();
@@ -845,487 +495,361 @@ $("makeImage").onclick = async () => {
         const imageUrl = data.image || data.url || data.gorsel;
 
         if(imageUrl) {
-
             const img = document.createElement("img");
-
             img.src = imageUrl;
-
             $("imageResult").appendChild(img);
-
         } else if(data.base64) {
-
             const img = document.createElement("img");
-
             img.src = "data:image/png;base64," + data.base64;
-
             $("imageResult").appendChild(img);
-
         } else {
-
             throw new Error("Sunucudan görsel bağlantısı gelmedi.");
-
         }
 
         $("imageNotice").textContent = "Görsel hazır!";
 
     } catch(error) {
-
         $("imageNotice").textContent = "Hata: " + error.message;
-
     }
 
     $("makeImage").disabled = false;
-
 };
 
-/* SATRANÇ SİSTEMİ */
+/* SATRANÇ */
 
 const chess = new Chess();
 
 const pieces = {
-
     wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
     bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
-
 };
 
 let selectedSquare = null;
 let legalMoves = [];
 let lastMove = null;
-
-let engine = null;
-let engineReady = false;
-let engineLoading = false;
 let waitingForEngine = false;
-
-/* TAHTA KOORDİNATI */
+let gameToken = 0;
 
 function getSquareName(row,col) {
     return "abcdefgh"[col] + (8-row);
 }
 
-/* TAHTAYI ÇİZ */
-
 function renderBoard() {
-
     const board = chess.board();
-
     const element = $("chessBoard");
-
     element.innerHTML = "";
 
     const humanColor = $("humanColor").value;
-
-    const flipped =
-        $("gameMode").value === "computer" &&
-        humanColor === "b";
+    const flipped = $("gameMode").value === "computer" && humanColor === "b";
 
     for(let r=0;r<8;r++) {
-
         for(let c=0;c<8;c++) {
-
             const row = flipped ? 7-r : r;
             const col = flipped ? 7-c : c;
 
             const squareName = getSquareName(row,col);
-
             const piece = board[row][col];
 
             const square = document.createElement("div");
+            square.className = "square " + ((row+col)%2===0 ? "dark" : "light");
 
-            square.className =
-                "square " +
-                ((row+col)%2===0 ? "dark" : "light");
+            if(selectedSquare === squareName) square.classList.add("selected");
 
-            if(selectedSquare === squareName) {
-                square.classList.add("selected");
-            }
-
-            if(lastMove &&
-               (lastMove.from === squareName ||
-                lastMove.to === squareName)) {
-
+            if(lastMove && (lastMove.from === squareName || lastMove.to === squareName)) {
                 square.classList.add("lastmove");
-
             }
 
-            const possibleMove =
-                legalMoves.some(m => m.to === squareName);
+            const possibleMove = legalMoves.some(m => m.to === squareName);
 
             if(possibleMove) {
-
                 square.classList.add("possible");
-
-                if(piece) {
-                    square.classList.add("has-piece");
-                }
-
+                if(piece) square.classList.add("has-piece");
             }
 
             if(piece) {
-
                 const pieceElement = document.createElement("span");
-
-                pieceElement.className =
-                    "piece " +
-                    (piece.color === "w"
-                        ? "white-piece"
-                        : "black-piece");
-
-                pieceElement.textContent =
-                    pieces[piece.color + piece.type];
-
+                pieceElement.className = "piece " +
+                    (piece.color === "w" ? "white-piece" : "black-piece");
+                pieceElement.textContent = pieces[piece.color + piece.type];
                 square.appendChild(pieceElement);
-
             }
 
             square.onclick = () => handleSquareClick(squareName);
-
             element.appendChild(square);
-
         }
-
     }
 
     renderChessInfo();
-
 }
 
-/* TAŞ SEÇİMİ */
-
 function handleSquareClick(square) {
-
     if(waitingForEngine || chess.game_over()) return;
 
     if($("gameMode").value === "computer") {
-
         const humanColor = $("humanColor").value;
-
         if(chess.turn() !== humanColor) return;
-
     }
 
     const piece = chess.get(square);
 
     if(selectedSquare) {
-
         const possible = legalMoves.find(m => m.to === square);
 
         if(possible) {
-
             makeMove(selectedSquare,square);
-
             return;
-
         }
-
     }
 
     if(piece && piece.color === chess.turn()) {
-
         selectedSquare = square;
-
         legalMoves = chess.moves({
             square:square,
             verbose:true
         });
-
-        renderBoard();
-
     } else {
-
         selectedSquare = null;
         legalMoves = [];
-
-        renderBoard();
-
     }
 
+    renderBoard();
 }
 
-/* HAMLE YAP */
-
 function makeMove(from,to) {
-
     try {
-
         const move = chess.move({
-
             from:from,
             to:to,
             promotion:"q"
-
         });
 
         if(!move) return;
 
         lastMove = move;
-
         selectedSquare = null;
         legalMoves = [];
 
         renderBoard();
 
-        if(!chess.game_over() &&
-           $("gameMode").value === "computer") {
-
-            const humanColor = $("humanColor").value;
-
-            if(chess.turn() !== humanColor) {
+        if(!chess.game_over() && $("gameMode").value === "computer") {
+            if(chess.turn() !== $("humanColor").value) {
                 computerMove();
             }
-
         }
-
     } catch(error) {
-
         console.log(error);
-
     }
-
 }
 
-/* OYUN DURUMU */
-
 function renderChessInfo() {
-
     let status = "";
 
     if(chess.in_checkmate()) {
-
-        status = "Şah mat! " +
-            (chess.turn() === "w" ? "Siyah" : "Beyaz") +
-            " kazandı.";
-
+        status = "ŞAH MAT! " +
+            (chess.turn() === "w" ? "Siyah" : "Beyaz") + " kazandı.";
     } else if(chess.in_draw()) {
-
         status = "Oyun berabere!";
-
     } else if(chess.in_check()) {
-
-        status = "Şah! " +
-            (chess.turn() === "w" ? "Beyaz" : "Siyah") +
-            " dikkatli olmalı.";
-
+        status = "ŞAH! " +
+            (chess.turn() === "w" ? "Beyaz" : "Siyah") + " dikkatli olmalı.";
     } else {
-
-        status =
-            (chess.turn() === "w" ? "Beyazın" : "Siyahın") +
-            " sırası.";
-
+        status = (chess.turn() === "w" ? "Beyazın" : "Siyahın") + " sırası.";
     }
 
-    if(waitingForEngine) {
-        status = "Stockfish düşünüyor...";
-    }
+    if(waitingForEngine) status = "Bilgisayar düşünüyor...";
 
     $("chessStatus").textContent = status;
 
     const history = chess.history();
-
     let html = "";
 
     for(let i=0;i<history.length;i+=2) {
-
-        html +=
-            (Math.floor(i/2)+1) +
-            ". " +
-            history[i] +
-            " " +
-            (history[i+1] || "") +
-            "<br>";
-
+        html += (Math.floor(i/2)+1) + ". " +
+            history[i] + " " + (history[i+1] || "") + "<br>";
     }
 
-    $("moveHistory").innerHTML =
-        html || "Henüz hamle yapılmadı.";
-
+    $("moveHistory").innerHTML = html || "Henüz hamle yapılmadı.";
 }
 
 /* YENİ OYUN */
 
 function newChessGame() {
-
+    gameToken++;
+    waitingForEngine = false;
     chess.reset();
 
     selectedSquare = null;
     legalMoves = [];
     lastMove = null;
 
-    waitingForEngine = false;
-
     renderBoard();
 
-    if($("gameMode").value === "computer" &&
-       $("humanColor").value === "b") {
-
+    if($("gameMode").value === "computer" && $("humanColor").value === "b") {
         computerMove();
-
     }
-
 }
 
-/* STOCKFISH 19 MOTORU */
+/* YEREL JAVASCRIPT SATRANÇ MOTORU */
 
-/*
-    GEREKLİ DOSYALAR:
+function evaluatePosition(position, aiColor) {
+    const values = {
+        p:100,
+        n:320,
+        b:330,
+        r:500,
+        q:900,
+        k:20000
+    };
 
-    stockfish/
-       stockfish-19-lite-single.js
-       stockfish-19-lite-single.wasm
+    const board = position.board();
+    let score = 0;
 
-    Bu dosyalar aynı klasörde bulunmalıdır.
-*/
+    for(let r=0;r<8;r++) {
+        for(let c=0;c<8;c++) {
+            const piece = board[r][c];
+            if(!piece) continue;
 
-function loadEngine() {
+            let value = values[piece.type];
 
-    if(engine || engineLoading) return;
+            const center = 3.5 -
+                (Math.abs(3.5-r) + Math.abs(3.5-c))/2;
 
-    engineLoading = true;
+            value += center*7;
 
-    $("chessStatus").textContent =
-        "Stockfish 19 yükleniyor...";
+            if(piece.type === "p") {
+                value += piece.color === "w"
+                    ? (6-r)*8
+                    : (r-1)*8;
+            }
 
-    try {
+            score += piece.color === aiColor ? value : -value;
+        }
+    }
 
-        engine = new Worker(
-            "./stockfish/stockfish-19-lite-single.js"
+    return score;
+}
+
+function searchPosition(position,depth,alpha,beta,aiColor) {
+    if(position.game_over()) {
+        if(position.in_checkmate()) {
+            return position.turn() === aiColor
+                ? -100000-depth
+                : 100000+depth;
+        }
+        return 0;
+    }
+
+    if(depth === 0) {
+        return evaluatePosition(position,aiColor);
+    }
+
+    const moves = position.moves({verbose:true});
+    const maximizing = position.turn() === aiColor;
+
+    let best = maximizing ? -Infinity : Infinity;
+
+    // Önce taş alma hamlelerini incele.
+    moves.sort((a,b) => {
+        const va = b.captured ? 1000 : 0;
+        const vb = a.captured ? 1000 : 0;
+        return va-vb;
+    });
+
+    for(const move of moves) {
+        const next = new Chess(position.fen());
+        next.move(move);
+
+        const score = searchPosition(
+            next,depth-1,alpha,beta,aiColor
         );
 
-        engine.onmessage = event => {
+        if(maximizing) {
+            best = Math.max(best,score);
+            alpha = Math.max(alpha,best);
+        } else {
+            best = Math.min(best,score);
+            beta = Math.min(beta,best);
+        }
 
-            const line = event.data;
-
-            if(typeof line !== "string") return;
-
-            console.log("Stockfish:",line);
-
-            if(line === "uciok") {
-
-                engine.postMessage("isready");
-
-            }
-
-            if(line === "readyok") {
-
-                engineReady = true;
-                engineLoading = false;
-
-                $("chessStatus").textContent =
-                    "Stockfish 19 hazır!";
-
-                if(waitingForEngine) {
-                    startEngineSearch();
-                }
-
-            }
-
-            if(line.startsWith("bestmove")) {
-
-                const bestMove = line.split(" ")[1];
-
-                if(bestMove && bestMove !== "(none)") {
-
-                    const move = chess.move({
-
-                        from:bestMove.substring(0,2),
-
-                        to:bestMove.substring(2,4),
-
-                        promotion:
-                            bestMove.substring(4,5) || "q"
-
-                    });
-
-                    if(move) {
-                        lastMove = move;
-                    }
-
-                }
-
-                waitingForEngine = false;
-
-                selectedSquare = null;
-                legalMoves = [];
-
-                renderBoard();
-
-            }
-
-        };
-
-        engine.onerror = error => {
-
-            console.error("Stockfish hatası:",error);
-
-            engineReady = false;
-            engineLoading = false;
-            waitingForEngine = false;
-
-            $("chessStatus").textContent =
-                "Stockfish yüklenemedi! JS ve WASM dosyalarını kontrol et.";
-
-        };
-
-        engine.postMessage("uci");
-
-    } catch(error) {
-
-        console.error(error);
-
-        engineLoading = false;
-        waitingForEngine = false;
-
-        $("chessStatus").textContent =
-            "Stockfish başlatılamadı: " + error.message;
-
+        if(beta <= alpha) break;
     }
 
+    return best;
 }
 
-/* MOTOR HAZIRSA HAMLE HESAPLA */
+function computerMove() {
+    if(chess.game_over() || waitingForEngine) return;
 
-function startEngineSearch() {
+    waitingForEngine = true;
+    const currentToken = gameToken;
+    renderBoard();
 
-    if(!engine || !engineReady || !waitingForEngine) return;
+    setTimeout(() => {
+        if(currentToken !== gameToken) return;
 
-    if(chess.game_over()) {
+        try {
+            const aiColor = chess.turn();
+            const depth = Number($("difficulty").value);
+            const availableMoves = chess.moves({verbose:true});
+
+            if(!availableMoves.length) {
+                waitingForEngine = false;
+                renderBoard();
+                return;
+            }
+
+            let bestScore = -Infinity;
+            let bestMoves = [];
+
+            for(const move of availableMoves) {
+                if(currentToken !== gameToken) return;
+
+                const position = new Chess(chess.fen());
+                position.move(move);
+
+                const score = searchPosition(
+                    position,
+                    depth-1,
+                    -Infinity,
+                    Infinity,
+                    aiColor
+                );
+
+                if(score > bestScore) {
+                    bestScore = score;
+                    bestMoves = [move];
+                } else if(score === bestScore) {
+                    bestMoves.push(move);
+                }
+            }
+
+            if(currentToken !== gameToken) return;
+
+            if(bestMoves.length) {
+                const chosen = bestMoves[
+                    Math.floor(Math.random()*bestMoves.length)
+                ];
+
+                const result = chess.move({
+                    from:chosen.from,
+                    to:chosen.to,
+                    promotion:"q"
+                });
+
+                if(result) lastMove = result;
+            }
+
+        } catch(error) {
+            console.error("Bilgisayar hamle hatası:",error);
+            $("chessStatus").textContent = "Hamle hesaplanırken hata oluştu.";
+        }
+
+        if(currentToken !== gameToken) return;
 
         waitingForEngine = false;
         renderBoard();
 
-        return;
-
-    }
-
-    const depth = Number($("difficulty").value);
-
-    engine.postMessage("position fen " + chess.fen());
-
-    engine.postMessage("go depth " + depth);
-
-}
-
-/* BİLGİSAYAR HAMLESİ */
-
-function computerMove() {
-
-    if(chess.game_over()) return;
-
-    waitingForEngine = true;
-
-    renderBoard();
-
-    if(!engineReady) {
-
-        loadEngine();
-
-        return;
-
-    }
-
-    startEngineSearch();
-
+    },100);
 }
 
 /* SATRANÇ KONTROLLERİ */
@@ -1333,91 +857,60 @@ function computerMove() {
 $("newGame").onclick = newChessGame;
 
 $("undoMove").onclick = () => {
-
     if(waitingForEngine) return;
-
-    if(chess.history().length === 0) return;
 
     chess.undo();
 
-    if($("gameMode").value === "computer" &&
-       chess.history().length > 0) {
-
+    if($("gameMode").value === "computer" && chess.history().length > 0) {
         chess.undo();
-
     }
 
     selectedSquare = null;
     legalMoves = [];
 
     const history = chess.history({verbose:true});
-
-    lastMove = history.length
-        ? history[history.length-1]
-        : null;
+    lastMove = history.length ? history[history.length-1] : null;
 
     renderBoard();
-
 };
 
 $("gameMode").onchange = () => {
-
     $("computerSettings").style.display =
-        $("gameMode").value === "computer"
-            ? "block"
-            : "none";
+        $("gameMode").value === "computer" ? "block" : "none";
 
     newChessGame();
-
 };
 
 $("humanColor").onchange = newChessGame;
-
 $("difficulty").onchange = () => {};
 
 /* SUNUCU DURUMU */
 
 async function checkServer() {
-
     try {
-
         const response = await fetch("/health");
-
         const data = await response.json();
 
         $("serverStatus").textContent =
             data.api_key_configured === false
-                ? "API anahtarı ayarlanmamış"
-                : "● Sunucu bağlı";
+            ? "API anahtarı ayarlanmamış"
+            : "● Sunucu bağlı";
 
         $("serverStatus").style.color =
-            data.api_key_configured === false
-                ? "#fbbf24"
-                : "#4ade80";
+            data.api_key_configured === false ? "#fbbf24" : "#4ade80";
 
     } catch(error) {
-
-        $("serverStatus").textContent =
-            "● Sunucuya bağlanılamadı";
-
+        $("serverStatus").textContent = "● Sunucuya bağlanılamadı";
         $("serverStatus").style.color = "#fb7185";
-
     }
-
 }
-
-/* BAŞLANGIÇ */
 
 checkServer();
 
 if(chats.length) {
-
     currentChat = chats[0];
-
 } else {
-
     createChat();
-
 }
 
 renderHistory();
@@ -1425,6 +918,5 @@ renderChat();
 newChessGame();
 
 </script>
-
 </body>
 </html>
