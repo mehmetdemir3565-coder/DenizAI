@@ -1,4 +1,3 @@
-
 import os
 import base64
 import binascii
@@ -45,7 +44,7 @@ CLOUDFLARE_URL = (
 SYSTEM_PROMPT = """
 Senin adın DenizAI.
 
-Türkçe konuşan gelişmiş bir yapay zeka asistanısın.
+Türkçe konuşan gelişmiş bir yapay zekâ asistanısın.
 
 Özelliklerin:
 - Doğal Türkçe konuş.
@@ -112,7 +111,7 @@ def get_cloudflare_settings():
 
 
 # ==========================================
-# GÖRSEL İSTEMİ
+# GÖRSEL İSTEMİNİ İNGİLİZCEYE ÇEVİR
 # ==========================================
 
 def prepare_image_prompt(user_prompt):
@@ -153,6 +152,53 @@ User request:
         )
 
     return user_prompt
+
+
+# ==========================================
+# VİDEO İSTEMİNİ İNGİLİZCEYE ÇEVİR
+# ==========================================
+
+def prepare_video_prompt(user_prompt):
+    try:
+        client = get_client()
+
+        instruction = f"""
+Translate this video description into clear English.
+
+Preserve:
+- The exact subject and objects.
+- All actions and movements.
+- The environment and colors.
+- Camera movements and visual style.
+- The sequence of events.
+
+Do not add unrelated details.
+Return only the English video prompt.
+
+User request:
+{user_prompt}
+"""
+
+        response = client.models.generate_content(
+            model=CHAT_MODEL,
+            contents=instruction,
+            config=types.GenerateContentConfig(
+                temperature=0.1
+            )
+        )
+
+        translated = (response.text or "").strip()
+
+        if translated:
+            return translated, True
+
+    except Exception:
+        app.logger.exception(
+            "Video istemi çevrilemedi."
+        )
+
+    # Çeviri başarısız olursa Türkçe metinle devam et.
+    return user_prompt, False
 
 
 # ==========================================
@@ -243,11 +289,11 @@ def health():
         "image_model": CLOUDFLARE_IMAGE_MODEL,
 
         "animation_enabled": True,
-
+        "video_translation_enabled": True,
         "ai_video_enabled": False,
 
         "ai_video_message": (
-            "Ücretsiz AI video sağlayıcısı henüz yapılandırılmadı."
+            "Ücretsiz gerçek AI video sağlayıcısı henüz yapılandırılmadı."
         )
     })
 
@@ -544,6 +590,41 @@ def gorsel():
 
     except Exception as error:
         return api_error(error, "Cloudflare")
+
+
+# ==========================================
+# VİDEO AÇIKLAMASINI İNGİLİZCEYE ÇEVİR
+# ==========================================
+
+@app.route("/video-cevir", methods=["POST"])
+def video_cevir():
+    data = request.get_json(silent=True) or {}
+
+    prompt = str(
+        data.get("prompt", "")
+    ).strip()
+
+    if not prompt:
+        return jsonify({
+            "hata": "Video açıklaması yazmalısın."
+        }), 400
+
+    if len(prompt) > 2048:
+        return jsonify({
+            "hata": "Video açıklaması en fazla 2048 karakter olabilir."
+        }), 400
+
+    translated, success = prepare_video_prompt(prompt)
+
+    return jsonify({
+        "prompt": translated,
+        "translated": success,
+        "warning": (
+            ""
+            if success
+            else "Çeviri yapılamadı. Türkçe açıklamayla devam ediliyor."
+        )
+    })
 
 
 # ==========================================
