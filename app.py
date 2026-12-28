@@ -28,13 +28,11 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 logging.basicConfig(level=logging.INFO)
 
-# Gemini sohbet modeli
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-3.5-flash"
+    "gemini-3.1-flash-lite"
 )
 
-# Cloudflare görsel modeli
 CLOUDFLARE_IMAGE_MODEL = (
     "@cf/black-forest-labs/flux-1-schnell"
 )
@@ -101,7 +99,6 @@ def get_client():
     key = get_api_key()
 
     if not key:
-
         raise RuntimeError(
             "Google API anahtarı bulunamadı."
         )
@@ -126,12 +123,74 @@ def get_cloudflare_settings():
     ).strip()
 
     if not account_id or not api_token:
-
         raise RuntimeError(
             "Cloudflare Account ID veya API Token eksik."
         )
 
     return account_id, api_token
+
+
+# ==========================================
+# GÖRSEL İSTEMİNİ HAZIRLAMA
+# ==========================================
+
+def prepare_image_prompt(user_prompt):
+
+    try:
+
+        client = get_client()
+
+        instruction = f"""
+Translate the following image request into clear,
+natural English for an AI image generation model.
+
+IMPORTANT RULES:
+
+1. Preserve the exact main subject requested by the user.
+2. Never change a car into a person or another object.
+3. Never replace the requested subject.
+4. Do not invent a different main subject.
+5. Do not add people unless explicitly requested.
+6. Preserve colors, objects, actions and settings.
+7. If the user asks for a car, the result must describe a car.
+8. If the user asks for a cat, the result must describe a cat.
+9. Do not add unrelated objects.
+10. Return only the English image prompt.
+
+User request:
+{user_prompt}
+"""
+
+        response = client.models.generate_content(
+            model=CHAT_MODEL,
+            contents=instruction,
+            config=types.GenerateContentConfig(
+                temperature=0.1
+            )
+        )
+
+        translated = (response.text or "").strip()
+
+        if translated:
+
+            return (
+                "Create an image of exactly this subject: "
+                + translated
+                + ". The requested subject must be the main "
+                "focus of the image. Do not replace it with "
+                "another subject. Do not include people unless "
+                "explicitly requested. Follow the description "
+                "closely."
+            )
+
+    except Exception:
+
+        app.logger.exception(
+            "Görsel istemi çevrilemedi."
+        )
+
+    # Çeviri başarısız olursa orijinal metni kullan.
+    return user_prompt
 
 
 # ==========================================
@@ -184,9 +243,7 @@ def api_error(error, service="AI"):
         }), 404
 
     return jsonify({
-        "hata": (
-            service + " servisinde bir hata oluştu."
-        )
+        "hata": service + " servisinde bir hata oluştu."
     }), 500
 
 
@@ -426,13 +483,10 @@ def sor():
         answer = response.text
 
         if not answer:
-
             answer = "Şu anda cevap oluşturamadım."
 
         return jsonify({
-
             "cevap": answer
-
         })
 
     except Exception as error:
@@ -466,8 +520,25 @@ def gorsel():
         if len(prompt) > 2048:
 
             return jsonify({
-                "hata": "Görsel açıklaması en fazla 2048 karakter olabilir."
+                "hata": (
+                    "Görsel açıklaması en fazla "
+                    "2048 karakter olabilir."
+                )
             }), 400
+
+        # Kullanıcının isteğini hazırla.
+
+        final_prompt = prepare_image_prompt(prompt)
+
+        app.logger.info(
+            "Orijinal görsel isteği: %s",
+            prompt[:500]
+        )
+
+        app.logger.info(
+            "Hazırlanan görsel isteği: %s",
+            final_prompt[:1000]
+        )
 
         # Cloudflare API adresi
 
@@ -491,7 +562,7 @@ def gorsel():
 
             json={
 
-                "prompt": prompt,
+                "prompt": final_prompt,
 
                 "steps": 4
 
@@ -516,7 +587,7 @@ def gorsel():
 
         # Yetki kontrolü
 
-        if response.status_code == 401 or response.status_code == 403:
+        if response.status_code in (401, 403):
 
             app.logger.error(
                 "Cloudflare yetki hatası: %s",
