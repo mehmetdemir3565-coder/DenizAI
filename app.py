@@ -1,14 +1,18 @@
 
 import os
 import base64
-import logging
 import binascii
+import logging
 from pathlib import Path
+
+import requests
 
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+
 from google import genai
 from google.genai import types
+
 
 # ==========================================
 # DENIZAI - ANA AYARLAR
@@ -24,18 +28,27 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 logging.basicConfig(level=logging.INFO)
 
-# Ücretsiz katmanda erişimi kontrol edilebilen sohbet modeli.
+# Gemini sohbet modeli
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-3.5-flash"
+    "gemini-3.1-flash-lite"
 )
 
-# Ücretsiz görsel API kotası yoksa otomatik istek gönderme.
-# Görsel üretimi varsayılan olarak kapalıdır.
-IMAGE_MODEL = os.environ.get(
-    "GEMINI_IMAGE_MODEL",
-    "gemini-3.1-flash-image"
-).strip()
+# Cloudflare görsel modeli
+CLOUDFLARE_IMAGE_MODEL = (
+    "@cf/black-forest-labs/flux-1-schnell"
+)
+
+CLOUDFLARE_URL = (
+    "https://api.cloudflare.com/client/v4/"
+    "accounts/{account_id}/ai/run/"
+    + CLOUDFLARE_IMAGE_MODEL
+)
+
+
+# ==========================================
+# DENIZAI SİSTEM TALİMATI
+# ==========================================
 
 SYSTEM_PROMPT = """
 Senin adın DenizAI.
@@ -43,6 +56,7 @@ Senin adın DenizAI.
 Türkçe konuşan gelişmiş bir yapay zeka asistanısın.
 
 Özelliklerin:
+
 - Kullanıcılarla doğal Türkçe konuş.
 - Matematik sorularını adım adım çöz.
 - Geometri şekillerini dikkatlice incele.
@@ -54,13 +68,14 @@ Türkçe konuşan gelişmiş bir yapay zeka asistanısın.
 - Bilmediğin bilgileri uydurma.
 - Açıklamalarını anlaşılır yap.
 - Gereksiz yere uzun cevaplar verme.
-- Kullanıcının yaşına uygun, güvenli ve anlaşılır cevaplar ver.
+- Güvenli ve yaşa uygun cevaplar ver.
 
 Kullanıcıya her zaman saygılı davran.
 """
 
+
 # ==========================================
-# API ANAHTARI
+# GOOGLE API ANAHTARI
 # ==========================================
 
 def get_api_key():
@@ -86,55 +101,92 @@ def get_client():
     key = get_api_key()
 
     if not key:
+
         raise RuntimeError(
-            "API ANAHTARI EKSİK! "
-            "Render Environment bölümüne "
-            "GOOGLE_API_KEY eklemelisin."
+            "Google API anahtarı bulunamadı."
         )
 
     return genai.Client(api_key=key)
 
 
 # ==========================================
-# HATA MESAJLARI
+# CLOUDFLARE AYARLARI
 # ==========================================
 
-def api_error(error):
+def get_cloudflare_settings():
+
+    account_id = os.environ.get(
+        "CLOUDFLARE_ACCOUNT_ID",
+        ""
+    ).strip()
+
+    api_token = os.environ.get(
+        "CLOUDFLARE_API_TOKEN",
+        ""
+    ).strip()
+
+    if not account_id or not api_token:
+
+        raise RuntimeError(
+            "Cloudflare Account ID veya API Token eksik."
+        )
+
+    return account_id, api_token
+
+
+# ==========================================
+# API HATA YÖNETİMİ
+# ==========================================
+
+def api_error(error, service="AI"):
 
     message = str(error)
 
-    if "429" in message or "RESOURCE_EXHAUSTED" in message:
+    app.logger.error(
+        "%s API HATASI: %s",
+        service,
+        message[:1500]
+    )
+
+    if (
+        "429" in message
+        or "RESOURCE_EXHAUSTED" in message
+    ):
 
         return jsonify({
             "hata": (
-                "Ücretsiz API kullanım sınırına ulaşıldı. "
-                "Bir süre sonra tekrar deneyebilirsin. "
-                "API kotanı kontrol et."
+                "Ücretsiz kullanım sınırına ulaşıldı. "
+                "Bir süre sonra tekrar deneyebilirsin."
             )
         }), 429
 
-    if "403" in message or "PERMISSION_DENIED" in message:
+    if (
+        "403" in message
+        or "PERMISSION_DENIED" in message
+    ):
 
         return jsonify({
             "hata": (
                 "API erişim izni bulunamadı. "
-                "API anahtarını ve model erişimini kontrol et."
+                "API ayarlarını kontrol et."
             )
         }), 403
 
-    if "404" in message or "NOT_FOUND" in message:
+    if (
+        "404" in message
+        or "NOT_FOUND" in message
+    ):
 
         return jsonify({
             "hata": (
-                "Seçilen Gemini modeli bulunamadı "
-                "veya hesabında kullanılamıyor."
+                "Model bulunamadı veya erişime açık değil."
             )
         }), 404
 
-    app.logger.exception("API HATASI")
-
     return jsonify({
-        "hata": "Yapay zeka servisinde bir hata oluştu."
+        "hata": (
+            service + " servisinde bir hata oluştu."
+        )
     }), 500
 
 
@@ -166,9 +218,14 @@ def health():
 
         "chat_model": CHAT_MODEL,
 
-        "image_enabled": bool(IMAGE_MODEL),
+        "image_enabled": bool(
+            os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+            and os.environ.get("CLOUDFLARE_API_TOKEN")
+        ),
 
-        "image_model": IMAGE_MODEL or None
+        "image_provider": "Cloudflare Workers AI",
+
+        "image_model": CLOUDFLARE_IMAGE_MODEL
 
     })
 
@@ -199,11 +256,20 @@ def sor():
             data.get("web_search", False)
         )
 
+        if not isinstance(history, list):
+
+            return jsonify({
+                "hata": "Sohbet geçmişi geçersiz."
+            }), 400
+
         contents = []
 
-        # Sohbet geçmişini hazırla.
+        # Sohbet geçmişi
 
         for item in history[-30:]:
+
+            if not isinstance(item, dict):
+                continue
 
             role = (
                 "user"
@@ -228,40 +294,39 @@ def sor():
                     )
                 )
 
-        # Fotoğrafı hazırla.
+        # Fotoğraf kontrolü
 
         if image_data:
 
             if not isinstance(image_data, str):
+
                 return jsonify({
                     "hata": "Fotoğraf verisi geçersiz."
                 }), 400
 
-            # Data URL başlığını kaldır.
-
             if image_data.startswith("data:"):
 
-                header, separator, image_data = image_data.partition(",")
+                header, separator, image_data = (
+                    image_data.partition(",")
+                )
 
-                if not separator:
-                    return jsonify({
-                        "hata": "Fotoğraf verisi geçersiz."
-                    }), 400
+                if not separator or ";base64" not in header:
 
-                if ";base64" not in header:
                     return jsonify({
-                        "hata": "Fotoğraf Base64 formatında olmalı."
+                        "hata": "Fotoğraf formatı geçersiz."
                     }), 400
 
                 image_type = header[5:].split(";")[0]
 
-            if image_type not in [
+            allowed_types = [
                 "image/jpeg",
                 "image/png",
                 "image/webp",
                 "image/heic",
                 "image/heif"
-            ]:
+            ]
+
+            if image_type not in allowed_types:
 
                 return jsonify({
                     "hata": "Desteklenmeyen fotoğraf formatı."
@@ -277,7 +342,7 @@ def sor():
             except (ValueError, binascii.Error):
 
                 return jsonify({
-                    "hata": "Fotoğraf verisi okunamadı."
+                    "hata": "Fotoğraf okunamadı."
                 }), 400
 
             if len(image_bytes) > 8 * 1024 * 1024:
@@ -298,7 +363,6 @@ def sor():
                 if content.role == "user":
 
                     last_user = content
-
                     break
 
             if last_user:
@@ -325,7 +389,7 @@ def sor():
                 "hata": "Bir mesaj yazmalısın."
             }), 400
 
-        # Model ayarları.
+        # Model ayarları
 
         config = {
 
@@ -335,7 +399,7 @@ def sor():
 
         }
 
-        # Google Arama.
+        # Google Arama
 
         if web_search:
 
@@ -344,6 +408,8 @@ def sor():
                     google_search=types.GoogleSearch()
                 )
             ]
+
+        # Gemini isteği
 
         response = client.models.generate_content(
 
@@ -371,34 +437,19 @@ def sor():
 
     except Exception as error:
 
-        return api_error(error)
+        return api_error(error, "Gemini")
 
 
 # ==========================================
-# GÖRSEL OLUŞTURMA
+# CLOUDFLARE İLE GÖRSEL OLUŞTURMA
 # ==========================================
 
 @app.route("/gorsel", methods=["POST"])
 def gorsel():
 
-    # Ücretsiz görsel modeli ayarlanmamışsa
-    # gereksiz API isteği gönderme.
-
-    if not IMAGE_MODEL:
-
-        return jsonify({
-
-            "hata": (
-                "Görsel üretimi şu anda kapalı. "
-                "Ücretsiz Gemini görsel API kotası "
-                "hesabında bulunmuyor."
-            )
-
-        }), 503
-
     try:
 
-        client = get_client()
+        account_id, api_token = get_cloudflare_settings()
 
         data = request.get_json(silent=True) or {}
 
@@ -412,66 +463,201 @@ def gorsel():
                 "hata": "Görsel açıklaması yazmalısın."
             }), 400
 
-        if len(prompt) > 3000:
+        if len(prompt) > 2048:
 
             return jsonify({
-                "hata": "Açıklama çok uzun."
+                "hata": "Görsel açıklaması en fazla 2048 karakter olabilir."
             }), 400
 
-        response = client.models.generate_content(
+        # Cloudflare API adresi
 
-            model=IMAGE_MODEL,
+        url = CLOUDFLARE_URL.format(
+            account_id=account_id
+        )
 
-            contents=(
-                "Create a high quality, detailed image: "
-                + prompt
-            ),
+        # Görsel üretme isteği
 
-            config=types.GenerateContentConfig(
+        response = requests.post(
 
-                response_modalities=[
-                    "TEXT",
-                    "IMAGE"
-                ]
+            url,
 
-            )
+            headers={
+
+                "Authorization": f"Bearer {api_token}",
+
+                "Content-Type": "application/json"
+
+            },
+
+            json={
+
+                "prompt": prompt,
+
+                "steps": 4
+
+            },
+
+            timeout=(15, 180)
 
         )
 
-        if response.candidates:
+        # Kota kontrolü
 
-            for part in response.candidates[0].content.parts:
+        if response.status_code == 429:
 
-                if part.inline_data:
+            return jsonify({
 
-                    image_bytes = part.inline_data.data
+                "hata": (
+                    "Cloudflare ücretsiz kullanım sınırına ulaşıldı. "
+                    "Daha sonra tekrar deneyebilirsin."
+                )
 
-                    mime_type = (
-                        part.inline_data.mime_type
-                        or "image/png"
-                    )
+            }), 429
 
-                    encoded = base64.b64encode(
-                        image_bytes
-                    ).decode("utf-8")
+        # Yetki kontrolü
 
-                    return jsonify({
+        if response.status_code == 401 or response.status_code == 403:
 
-                        "image": (
-                            f"data:{mime_type};base64,{encoded}"
-                        )
+            app.logger.error(
+                "Cloudflare yetki hatası: %s",
+                response.text[:1000]
+            )
 
-                    })
+            return jsonify({
+
+                "hata": (
+                    "Cloudflare API Token geçersiz "
+                    "veya gerekli izne sahip değil."
+                )
+
+            }), response.status_code
+
+        # Diğer HTTP hataları
+
+        if not response.ok:
+
+            app.logger.error(
+                "Cloudflare HTTP hatası: %s",
+                response.text[:1000]
+            )
+
+            return jsonify({
+
+                "hata": (
+                    "Cloudflare görsel üretme servisi "
+                    "şu anda hata verdi."
+                )
+
+            }), 502
+
+        # JSON cevabını oku
+
+        try:
+
+            result = response.json()
+
+        except ValueError:
+
+            return jsonify({
+
+                "hata": "Cloudflare geçersiz cevap gönderdi."
+
+            }), 502
+
+        if result.get("success") is False:
+
+            app.logger.error(
+                "Cloudflare model hatası: %s",
+                str(result.get("errors", []))[:1000]
+            )
+
+            return jsonify({
+
+                "hata": "Görsel modeli isteği tamamlayamadı."
+
+            }), 502
+
+        # Base64 görselini al
+
+        image_base64 = (
+            result.get("result", {}).get("image")
+        )
+
+        if not image_base64:
+
+            return jsonify({
+
+                "hata": "Model görsel oluşturamadı."
+
+            }), 502
+
+        # Base64 kontrolü
+
+        try:
+
+            image_bytes = base64.b64decode(
+                image_base64,
+                validate=True
+            )
+
+        except (ValueError, binascii.Error):
+
+            return jsonify({
+
+                "hata": "Oluşturulan görsel verisi okunamadı."
+
+            }), 502
+
+        # Çok büyük cevapları engelle
+
+        if len(image_bytes) > 8 * 1024 * 1024:
+
+            return jsonify({
+
+                "hata": "Oluşturulan görsel çok büyük."
+
+            }), 502
+
+        # Arayüze gönder
+
+        encoded_image = base64.b64encode(
+            image_bytes
+        ).decode("utf-8")
 
         return jsonify({
 
-            "hata": "Model görsel oluşturamadı."
+            "image": (
+                "data:image/jpeg;base64,"
+                + encoded_image
+            ),
+
+            "model": CLOUDFLARE_IMAGE_MODEL
+
+        })
+
+    except requests.exceptions.Timeout:
+
+        return jsonify({
+
+            "hata": "Görsel oluşturma zaman aşımına uğradı."
+
+        }), 504
+
+    except requests.exceptions.RequestException:
+
+        app.logger.exception(
+            "Cloudflare bağlantı hatası"
+        )
+
+        return jsonify({
+
+            "hata": "Cloudflare sunucusuna bağlanılamadı."
 
         }), 502
 
     except Exception as error:
 
-        return api_error(error)
+        return api_error(error, "Cloudflare")
 
 
 # ==========================================
