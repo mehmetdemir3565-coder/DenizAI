@@ -27,7 +27,7 @@ logging.basicConfig(level=logging.INFO)
 # Ücretsiz katmanda erişimi kontrol edilebilen sohbet modeli.
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-3.1-flash-lite"
+    "gemini-3.5-flash"
 )
 
 # Ücretsiz görsel API kotası yoksa otomatik istek gönderme.
