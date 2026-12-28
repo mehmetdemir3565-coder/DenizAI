@@ -1,8 +1,3 @@
-def video():
-    try:
-        require_client()
-        data = request.get_json(silent=True) or {}
-        prompt = str(data.get("prompt", "")).strip()
         if not prompt:
             return jsonify({"hata": "Video açıklaması yazmalısın."}), 400
         if len(prompt) > 2000:
