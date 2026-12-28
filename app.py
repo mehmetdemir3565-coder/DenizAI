@@ -31,7 +31,7 @@ logging.basicConfig(level=logging.INFO)
 # Gemini sohbet modeli
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-3.1-flash-lite"
+    "gemini-3.5-flash"
 )
 
 # Cloudflare görsel modeli
