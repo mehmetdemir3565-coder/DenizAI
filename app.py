@@ -30,7 +30,7 @@ CHAT_MODEL = os.environ.get(
 
 IMAGE_MODEL = os.environ.get(
     "GEMINI_IMAGE_MODEL",
-    "gemini-3.1-flash-image"
+    "gemini-3.1-flash-lite-image"
 )
 
 SYSTEM_PROMPT = """
