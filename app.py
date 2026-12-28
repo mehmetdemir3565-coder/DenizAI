@@ -25,12 +25,12 @@ logging.basicConfig(level=logging.INFO)
 
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-2.5-flash"
+    "gemini-3.5-flash"
 )
 
 IMAGE_MODEL = os.environ.get(
     "GEMINI_IMAGE_MODEL",
-    "gemini-3.1-flash-image"
+    "gemini-3.5-flash-image"
 )
 
 SYSTEM_PROMPT = """
