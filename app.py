@@ -1,55 +1,39 @@
-import os
-import base64
-from flask import Flask, request, jsonify, send_file
-from flask_cors import CORS
-from google import genai
-from google.genai import types
-
-app = Flask(__name__)
-CORS(app)
-
-# API Anahtarını sunucunun gizli ayarlarından alacak
-client = genai.Client(api_key=os.environ.get("AQ.Ab8RN6LsKBGpGT-VMw2awQJi6Xkcyd3Esd8eRgaY2tl_EQ3hGQ"))
-
-@app.route("/")
-def index():
-    return send_file("index.html")
-
-@app.route("/sor", methods=["POST"])
-def sor():
+def video():
     try:
-        veri = request.json
-        kullanici_mesaji = veri.get("mesaj", "")
-        resim_verisi = veri.get("resim", None)
-        resim_turu = veri.get("resim_turu", "image/jpeg")
-        
-        icerik = []
-        
-        if resim_verisi:
-            resim_byte = base64.b64decode(resim_verisi)
-            icerik.append(
-                types.Part.from_bytes(
-                    data=resim_byte,
-                    mime_type=resim_turu,
-                )
-            )
-            if not kullanici_mesaji:
-                kullanici_mesaji = "Bu resimdeki geometri veya matematik sorusunu şekli inceleyerek adım adım ve hatasız çöz."
-                
-        if kullanici_mesaji:
-            icerik.append(kullanici_mesaji)
+        require_client()
+        data = request.get_json(silent=True) or {}
+        prompt = str(data.get("prompt", "")).strip()
+        if not prompt:
+            return jsonify({"hata": "Video açıklaması yazmalısın."}), 400
+        if len(prompt) > 2000:
+            return jsonify({"hata": "Açıklama en fazla 2000 karakter olabilir."}), 400
 
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=icerik,
-            config=types.GenerateContentConfig(
-                system_instruction="Senin adın DenizAI. Kullanıcılarla samimi, saygılı ve akıcı Türkçe ile sohbet eden, aynı zamanda gönderilen resimlerdeki zorlu geometri ve matematik sorularını şekilleri, açıları ve kenarları dikkatlice analiz ederek adım adım çözen çok zeki bir yapay zeka asistanısın. ÇOK ÖNEMLİ KURAL: Cevaplarında kesinlikle dolar ($) işareti, yıldız (*) işareti, LaTeX formatı veya Markdown kodları kullanma. Çarpma işlemi için 'x' harfini, derece için 'derece' kelimesini kullan. Yazılarını tamamen düz, temiz ve okunaklı metin olarak yaz."
-            )
+        job_id = uuid.uuid4().hex
+        with jobs_lock:
+            video_jobs[job_id] = {"status": "working"}
+
+        thread = threading.Thread(
+            target=run_video_job,
+            args=(job_id, prompt),
+            daemon=True
         )
-        return jsonify({"cevap": response.text})
-    except Exception as e:
-        return jsonify({"hata": str(e)}), 500
+        thread.start()
+        return jsonify({"job_id": job_id})
+    except Exception as exc:
+        return jsonify({"hata": str(exc)}), 500
+
+@app.get("/video-durum/<job_id>")
+def video_durum(job_id):
+    with jobs_lock:
+        job = video_jobs.get(job_id)
+    if not job:
+        return jsonify({"hata": "Video işi bulunamadı."}), 404
+    return jsonify(job)
+
+@app.get("/generated/<path:filename>")
+def generated_file(filename):
+    return send_from_directory(MEDIA_DIR, filename)
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    port = int(os.environ.get("PORT", "5000"))
+    app.run(host="127.0.0.1", port=port, debug=False)
