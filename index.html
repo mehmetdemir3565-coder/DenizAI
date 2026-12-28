@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -558,6 +557,7 @@ textarea {
 
         <p class="hint">
             Nasıl bir görsel istediğini ayrıntılı anlat.
+            Görsel açıklaması otomatik olarak İngilizceye çevrilir.
             Görsel üretimi Cloudflare API erişimine ve kullanım
             kotasına bağlıdır.
         </p>
@@ -587,8 +587,9 @@ textarea {
         <h2>🎬 DenizAI Video Stüdyosu</h2>
 
         <p class="hint">
-            İki farklı video oluşturma yöntemi.
-            Animasyon sistemi ücretsiz olarak tarayıcında çalışır.
+            Video açıklamanı Türkçe yazabilirsin.
+            Sistem önce İngilizceye çevirmeyi dener.
+            Ücretsiz animasyon sistemi tarayıcında çalışır.
         </p>
 
         <div class="video-modes">
@@ -672,8 +673,7 @@ textarea {
             <h3>🤖 Gerçek yapay zekâ videosu</h3>
 
             <p class="hint">
-                Bu bölüm, yazdığın açıklamadan gerçek AI video
-                üretimi yapmak için ayrılmıştır.
+                Bu bölüm gerçek yapay zekâ video üretimi içindir.
             </p>
 
             <div class="notice">
@@ -1070,7 +1070,7 @@ $("makeImage").onclick = async () => {
     $("makeImage").disabled = true;
 
     $("imageNotice").textContent =
-        "Görsel hazırlanıyor…";
+        "Görsel hazırlanıyor ve açıklama İngilizceye çevriliyor…";
 
     $("imageResult").innerHTML = "";
 
@@ -1150,7 +1150,6 @@ let animationRunning = false;
 let animationFrame = null;
 let mediaRecorder = null;
 let recordingChunks = [];
-let animationStarted = false;
 
 function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
 
@@ -1181,13 +1180,9 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     ctx.fillRect(0,0,w,h);
 
 
-    // ======================================
     // UZAY SAHNESİ
-    // ======================================
 
     if (scene === "space") {
-
-        // Yıldızlar
 
         for (let i=0;i<120;i++) {
 
@@ -1222,7 +1217,7 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
         );
         ctx.stroke();
 
-        // Hareketli uzay gemisi
+        // Uzay gemisi
 
         const shipX =
             350 + Math.sin(time*1.3)*90;
@@ -1262,21 +1257,15 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     }
 
 
-    // ======================================
     // DOĞA SAHNESİ
-    // ======================================
 
     if (scene === "nature") {
-
-        // Güneş
 
         ctx.fillStyle = "#facc15";
 
         ctx.beginPath();
         ctx.arc(1020,145,75,0,Math.PI*2);
         ctx.fill();
-
-        // Dağlar
 
         ctx.fillStyle = "#166534";
 
@@ -1289,8 +1278,6 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
         ctx.lineTo(1280,720);
         ctx.lineTo(0,720);
         ctx.fill();
-
-        // Ağaçlar
 
         for (let i=0;i<9;i++) {
 
@@ -1311,13 +1298,9 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     }
 
 
-    // ======================================
     // ŞEHİR SAHNESİ
-    // ======================================
 
     if (scene === "city") {
-
-        // Binalar
 
         for (let i=0;i<12;i++) {
 
@@ -1342,8 +1325,6 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
             }
         }
 
-        // Hareket eden araba
-
         const carX = ((time*180)%1450)-150;
 
         ctx.fillStyle = "#ef4444";
@@ -1358,21 +1339,15 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     }
 
 
-    // ======================================
     // DENİZ SAHNESİ
-    // ======================================
 
     if (scene === "sea") {
-
-        // Güneş
 
         ctx.fillStyle = "#fde68a";
 
         ctx.beginPath();
         ctx.arc(1000,150,70,0,Math.PI*2);
         ctx.fill();
-
-        // Dalgalar
 
         for (let j=0;j<7;j++) {
 
@@ -1396,8 +1371,6 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
             ctx.lineWidth = 7;
             ctx.stroke();
         }
-
-        // Tekne
 
         const boatX =
             400+Math.sin(time)*160;
@@ -1425,9 +1398,7 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     }
 
 
-    // ======================================
     // BAŞLIK VE BİLGİ
-    // ======================================
 
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(0,0,w,100);
@@ -1435,6 +1406,7 @@ function drawAnimation(ctx,canvas,scene,prompt,elapsed) {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 35px Segoe UI,Arial";
 
+    // İngilizce çevrilmiş açıklama kullanılır.
     ctx.fillText(
         prompt.slice(0,65),
         45,60
@@ -1475,16 +1447,16 @@ $("stopVideo").onclick = stopAnimation;
 
 
 // ==========================================
-// VİDEO OLUŞTURMA
+// VİDEO OLUŞTURMA VE İNGİLİZCE ÇEVİRİ
 // ==========================================
 
 $("makeVideo").onclick = async () => {
 
     if (animationRunning) return;
 
-    const prompt = $("videoPrompt").value.trim();
+    const originalPrompt = $("videoPrompt").value.trim();
 
-    if (!prompt) {
+    if (!originalPrompt) {
         $("videoNotice").textContent =
             "Önce bir video açıklaması yazmalısın.";
         return;
@@ -1505,32 +1477,106 @@ $("makeVideo").onclick = async () => {
         return;
     }
 
-    // Sahne seçimi
+    $("makeVideo").disabled = true;
+
+    // ======================================
+    // TÜRKÇE AÇIKLAMAYI İNGİLİZCEYE ÇEVİR
+    // ======================================
+
+    let englishPrompt = originalPrompt;
+
+    $("videoNotice").textContent =
+        "Video açıklaması İngilizceye çevriliyor...";
+
+    try {
+
+        const translationResponse = await fetch(
+            "/video-cevir",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    prompt:originalPrompt
+                })
+            }
+        );
+
+        const translationData =
+            await translationResponse.json();
+
+        if (!translationResponse.ok) {
+            throw new Error(
+                translationData.hata ||
+                "Çeviri servisine ulaşılamadı."
+            );
+        }
+
+        if (translationData.prompt) {
+            englishPrompt = translationData.prompt;
+        }
+
+        if (translationData.translated) {
+
+            $("videoNotice").textContent =
+                "İngilizce çeviri hazır! Animasyon başlatılıyor...";
+
+        } else {
+
+            $("videoNotice").textContent =
+                translationData.warning ||
+                "Türkçe açıklamayla devam ediliyor...";
+        }
+
+    } catch(error) {
+
+        // Gemini çalışmazsa animasyon yine çalışır.
+        englishPrompt = originalPrompt;
+
+        $("videoNotice").textContent =
+            "Çeviri yapılamadı. Türkçe açıklamayla devam ediliyor.";
+    }
+
+
+    // ======================================
+    // SAHNE SEÇİMİ
+    // ======================================
 
     let scene = $("sceneType").value;
 
     if (scene === "auto") {
 
-        const p = prompt.toLocaleLowerCase("tr");
+        const p = (
+            originalPrompt + " " + englishPrompt
+        ).toLocaleLowerCase("tr");
 
         if (
-            /uzay|gezegen|roket|yıldız|astronot/.test(p)
+            /uzay|gezegen|roket|yıldız|astronot|space|planet|rocket|star|astronaut/.test(p)
         ) {
             scene = "space";
+
         } else if (
-            /orman|doğa|ağaç|dağ|çiçek/.test(p)
+            /orman|doğa|ağaç|dağ|çiçek|forest|nature|tree|mountain|flower/.test(p)
         ) {
             scene = "nature";
+
         } else if (
-            /şehir|araba|bina|sokak/.test(p)
+            /şehir|araba|bina|sokak|city|car|building|street/.test(p)
         ) {
             scene = "city";
+
         } else {
             scene = "sea";
         }
     }
 
-    // Video formatı
+
+    // ======================================
+    // VİDEO FORMATINI KONTROL ET
+    // ======================================
 
     const supportedTypes = [
         "video/webm;codecs=vp9",
@@ -1543,8 +1589,11 @@ $("makeVideo").onclick = async () => {
     );
 
     if (!mimeType) {
+
         $("videoNotice").textContent =
             "Tarayıcı uygun video formatını desteklemiyor.";
+
+        $("makeVideo").disabled = false;
         return;
     }
 
@@ -1566,8 +1615,14 @@ $("makeVideo").onclick = async () => {
         $("videoNotice").textContent =
             "Video kaydı başlatılamadı: "+error.message;
 
+        $("makeVideo").disabled = false;
         return;
     }
+
+
+    // ======================================
+    // KAYIT VERİLERİ
+    // ======================================
 
     mediaRecorder.ondataavailable = event => {
 
@@ -1617,6 +1672,11 @@ $("makeVideo").onclick = async () => {
         mediaRecorder = null;
     };
 
+
+    // ======================================
+    // KAYDI BAŞLAT
+    // ======================================
+
     $("videoResult").innerHTML = "";
 
     canvas.style.display = "block";
@@ -1632,23 +1692,32 @@ $("makeVideo").onclick = async () => {
     const startTime = performance.now();
 
     $("videoNotice").textContent =
-        "Animasyon kaydediliyor. Sayfayı kapatma.";
+        "İngilizce açıklamayla animasyon kaydediliyor. Sayfayı kapatma.";
+
 
     try {
+
         mediaRecorder.start(1000);
+
     } catch(error) {
 
         animationRunning = false;
+
         stream.getTracks().forEach(t => t.stop());
 
         $("makeVideo").disabled = false;
         $("stopVideo").disabled = true;
 
         $("videoNotice").textContent =
-            "Kayıt başlatılamadı: "+error.message;
+            "Kayıt başlatılamadı: " + error.message;
 
         return;
     }
+
+
+    // ======================================
+    // ANİMASYON DÖNGÜSÜ
+    // ======================================
 
     function render(now) {
 
@@ -1667,7 +1736,7 @@ $("makeVideo").onclick = async () => {
             ctx,
             canvas,
             scene,
-            prompt,
+            englishPrompt,
             elapsed
         );
 
@@ -1675,8 +1744,10 @@ $("makeVideo").onclick = async () => {
 
             animationRunning = false;
 
-            if (mediaRecorder &&
-                mediaRecorder.state !== "inactive") {
+            if (
+                mediaRecorder &&
+                mediaRecorder.state !== "inactive"
+            ) {
                 mediaRecorder.stop();
             }
 
