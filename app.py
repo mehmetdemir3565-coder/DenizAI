@@ -2,6 +2,7 @@
 import os
 import base64
 import logging
+import binascii
 from pathlib import Path
 
 from flask import Flask, request, jsonify, send_from_directory
@@ -23,15 +24,18 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 logging.basicConfig(level=logging.INFO)
 
+# Ücretsiz katmanda erişimi kontrol edilebilen sohbet modeli.
 CHAT_MODEL = os.environ.get(
     "GEMINI_MODEL",
-    "gemini-3.5-flash"
+    "gemini-3.1-flash-lite"
 )
 
+# Ücretsiz görsel API kotası yoksa otomatik istek gönderme.
+# Görsel üretimi varsayılan olarak kapalıdır.
 IMAGE_MODEL = os.environ.get(
     "GEMINI_IMAGE_MODEL",
-    "gemini-2.5-flash image"
-)
+    ""
+).strip()
 
 SYSTEM_PROMPT = """
 Senin adın DenizAI.
@@ -44,11 +48,13 @@ Türkçe konuşan gelişmiş bir yapay zeka asistanısın.
 - Geometri şekillerini dikkatlice incele.
 - Fen, sosyal bilgiler ve Türkçe sorularına yardımcı ol.
 - Günlük soruları cevapla.
-- Fotoğrafları incele.
+- Gönderilen fotoğrafları incele.
 - Güncel bilgi gerektiğinde Google Arama aracını kullan.
 - Önceki sohbet mesajlarını dikkate al.
 - Bilmediğin bilgileri uydurma.
 - Açıklamalarını anlaşılır yap.
+- Gereksiz yere uzun cevaplar verme.
+- Kullanıcının yaşına uygun, güvenli ve anlaşılır cevaplar ver.
 
 Kullanıcıya her zaman saygılı davran.
 """
@@ -70,7 +76,6 @@ def get_api_key():
         value = os.environ.get(name)
 
         if value and value.strip():
-
             return value.strip()
 
     return None
@@ -81,7 +86,6 @@ def get_client():
     key = get_api_key()
 
     if not key:
-
         raise RuntimeError(
             "API ANAHTARI EKSİK! "
             "Render Environment bölümüne "
@@ -89,6 +93,49 @@ def get_client():
         )
 
     return genai.Client(api_key=key)
+
+
+# ==========================================
+# HATA MESAJLARI
+# ==========================================
+
+def api_error(error):
+
+    message = str(error)
+
+    if "429" in message or "RESOURCE_EXHAUSTED" in message:
+
+        return jsonify({
+            "hata": (
+                "Ücretsiz API kullanım sınırına ulaşıldı. "
+                "Bir süre sonra tekrar deneyebilirsin. "
+                "API kotanı kontrol et."
+            )
+        }), 429
+
+    if "403" in message or "PERMISSION_DENIED" in message:
+
+        return jsonify({
+            "hata": (
+                "API erişim izni bulunamadı. "
+                "API anahtarını ve model erişimini kontrol et."
+            )
+        }), 403
+
+    if "404" in message or "NOT_FOUND" in message:
+
+        return jsonify({
+            "hata": (
+                "Seçilen Gemini modeli bulunamadı "
+                "veya hesabında kullanılamıyor."
+            )
+        }), 404
+
+    app.logger.exception("API HATASI")
+
+    return jsonify({
+        "hata": "Yapay zeka servisinde bir hata oluştu."
+    }), 500
 
 
 # ==========================================
@@ -119,7 +166,9 @@ def health():
 
         "chat_model": CHAT_MODEL,
 
-        "image_model": IMAGE_MODEL
+        "image_enabled": bool(IMAGE_MODEL),
+
+        "image_model": IMAGE_MODEL or None
 
     })
 
@@ -179,14 +228,57 @@ def sor():
                     )
                 )
 
-        # Fotoğrafı son kullanıcı mesajına ekle.
+        # Fotoğrafı hazırla.
 
         if image_data:
 
-            image_bytes = base64.b64decode(
-                image_data,
-                validate=True
-            )
+            if not isinstance(image_data, str):
+                return jsonify({
+                    "hata": "Fotoğraf verisi geçersiz."
+                }), 400
+
+            # Data URL başlığını kaldır.
+
+            if image_data.startswith("data:"):
+
+                header, separator, image_data = image_data.partition(",")
+
+                if not separator:
+                    return jsonify({
+                        "hata": "Fotoğraf verisi geçersiz."
+                    }), 400
+
+                if ";base64" not in header:
+                    return jsonify({
+                        "hata": "Fotoğraf Base64 formatında olmalı."
+                    }), 400
+
+                image_type = header[5:].split(";")[0]
+
+            if image_type not in [
+                "image/jpeg",
+                "image/png",
+                "image/webp",
+                "image/heic",
+                "image/heif"
+            ]:
+
+                return jsonify({
+                    "hata": "Desteklenmeyen fotoğraf formatı."
+                }), 400
+
+            try:
+
+                image_bytes = base64.b64decode(
+                    image_data,
+                    validate=True
+                )
+
+            except (ValueError, binascii.Error):
+
+                return jsonify({
+                    "hata": "Fotoğraf verisi okunamadı."
+                }), 400
 
             if len(image_bytes) > 8 * 1024 * 1024:
 
@@ -233,6 +325,8 @@ def sor():
                 "hata": "Bir mesaj yazmalısın."
             }), 400
 
+        # Model ayarları.
+
         config = {
 
             "system_instruction": SYSTEM_PROMPT,
@@ -241,7 +335,7 @@ def sor():
 
         }
 
-        # Google Arama ile güncel araştırma.
+        # Google Arama.
 
         if web_search:
 
@@ -277,13 +371,7 @@ def sor():
 
     except Exception as error:
 
-        app.logger.exception("SOHBET HATASI")
-
-        return jsonify({
-
-            "hata": str(error)
-
-        }), 500
+        return api_error(error)
 
 
 # ==========================================
@@ -292,6 +380,21 @@ def sor():
 
 @app.route("/gorsel", methods=["POST"])
 def gorsel():
+
+    # Ücretsiz görsel modeli ayarlanmamışsa
+    # gereksiz API isteği gönderme.
+
+    if not IMAGE_MODEL:
+
+        return jsonify({
+
+            "hata": (
+                "Görsel üretimi şu anda kapalı. "
+                "Ücretsiz Gemini görsel API kotası "
+                "hesabında bulunmuyor."
+            )
+
+        }), 503
 
     try:
 
@@ -315,9 +418,6 @@ def gorsel():
                 "hata": "Açıklama çok uzun."
             }), 400
 
-        # Gemini görsel üretimi.
-        # Developer API için generate_content kullanılır.
-
         response = client.models.generate_content(
 
             model=IMAGE_MODEL,
@@ -338,55 +438,40 @@ def gorsel():
 
         )
 
-        # Gelen cevaptaki görseli bul.
+        if response.candidates:
 
-        if not response.candidates:
+            for part in response.candidates[0].content.parts:
 
-            return jsonify({
-                "hata": "Modelden cevap alınamadı."
-            }), 500
+                if part.inline_data:
 
-        for part in response.candidates[0].content.parts:
+                    image_bytes = part.inline_data.data
 
-            if part.inline_data:
-
-                image_bytes = part.inline_data.data
-
-                mime_type = (
-                    part.inline_data.mime_type
-                    or "image/png"
-                )
-
-                encoded = base64.b64encode(
-                    image_bytes
-                ).decode("utf-8")
-
-                return jsonify({
-
-                    "image": (
-                        f"data:{mime_type};base64,{encoded}"
+                    mime_type = (
+                        part.inline_data.mime_type
+                        or "image/png"
                     )
 
-                })
+                    encoded = base64.b64encode(
+                        image_bytes
+                    ).decode("utf-8")
+
+                    return jsonify({
+
+                        "image": (
+                            f"data:{mime_type};base64,{encoded}"
+                        )
+
+                    })
 
         return jsonify({
 
-            "hata": (
-                "Model görsel üretmedi. "
-                "Model erişimini ve API kullanım kotasını kontrol et."
-            )
+            "hata": "Model görsel oluşturamadı."
 
-        }), 500
+        }), 502
 
     except Exception as error:
 
-        app.logger.exception("GÖRSEL ÜRETME HATASI")
-
-        return jsonify({
-
-            "hata": str(error)
-
-        }), 500
+        return api_error(error)
 
 
 # ==========================================
@@ -399,8 +484,7 @@ def video():
     return jsonify({
 
         "hata": (
-            "Video üretimi henüz etkin değil. "
-            "Video modeli için ayrıca API entegrasyonu gerekiyor."
+            "Video üretimi henüz etkin değil."
         )
 
     }), 501
