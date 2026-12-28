@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DenizAI</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
 :root {
@@ -16,2049 +17,907 @@
     --muted:#9aabc4;
     --blue:#38bdf8;
 }
-
-* { box-sizing:border-box; }
-
+* {box-sizing:border-box}
 body {
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font-family:"Segoe UI",Arial,sans-serif;
-    height:100vh;
-    overflow:hidden;
+    font-family:Arial,sans-serif;
 }
-
-button,input,textarea,select { font:inherit; }
-
+button,input,textarea,select {font:inherit}
 button {
-    cursor:pointer;
     border:0;
-    border-radius:10px;
-    padding:11px 14px;
+    border-radius:9px;
+    padding:11px 15px;
     background:var(--blue);
-    color:#061321;
+    color:#07111f;
     font-weight:bold;
+    cursor:pointer;
 }
-
-button:disabled {
-    opacity:.5;
-    cursor:not-allowed;
+button:hover {filter:brightness(1.12)}
+button:disabled {opacity:.5;cursor:not-allowed}
+input,textarea,select {
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px;
 }
-
 .app {
     display:flex;
-    height:100vh;
+    min-height:100vh;
 }
-
 .sidebar {
-    width:280px;
-    background:#080e1c;
+    width:250px;
+    background:var(--panel);
     border-right:1px solid var(--line);
     padding:18px;
     display:flex;
     flex-direction:column;
-    gap:14px;
-    flex-shrink:0;
+    gap:12px;
 }
-
-.brand {
+.logo {
     font-size:25px;
-    font-weight:800;
+    font-weight:bold;
     color:var(--blue);
+    margin-bottom:15px;
 }
-
-.brand small {
-    display:block;
-    color:var(--muted);
-    font-size:11px;
-    margin-top:4px;
-}
-
-.new {
+.side-button {
     width:100%;
-    background:#12334a;
-    color:#c9efff;
-    border:1px solid #22516c;
     text-align:left;
-}
-
-.side-label {
-    font-size:11px;
-    color:var(--muted);
-    text-transform:uppercase;
-    letter-spacing:1px;
-}
-
-.history {
-    overflow-y:auto;
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-}
-
-.history-item {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    background:transparent;
-    color:#d7e2f2;
-    text-align:left;
-    border:1px solid transparent;
-    padding:10px;
-    font-weight:500;
-}
-
-.history-item.active,
-.history-item:hover {
     background:var(--panel2);
-    border-color:var(--line);
+    color:var(--text);
 }
-
-.history-item span {
+.side-button.active {
+    background:var(--blue);
+    color:#07111f;
+}
+.history {
+    margin-top:15px;
+    overflow:auto;
+}
+.history-item {
+    padding:11px;
+    border-radius:8px;
+    cursor:pointer;
+    color:var(--muted);
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
-    flex:1;
 }
-
-.delete {
-    padding:4px 7px;
-    background:transparent;
-    color:var(--muted);
-}
-
-.sidebar-foot {
-    margin-top:auto;
-    color:var(--muted);
-    font-size:11px;
-    line-height:1.5;
-}
-
+.history-item:hover {background:var(--panel2)}
 .main {
-    min-width:0;
     flex:1;
-    display:flex;
-    flex-direction:column;
+    min-width:0;
+    padding:25px;
 }
-
 .topbar {
-    min-height:64px;
-    border-bottom:1px solid var(--line);
     display:flex;
     align-items:center;
     justify-content:space-between;
-    padding:0 24px;
-    background:#0d1527;
+    gap:12px;
+    margin-bottom:20px;
 }
-
-.status {
-    font-size:12px;
-    color:#86efac;
-}
-
-.tabs {
-    display:flex;
-    gap:8px;
-    padding:12px 22px;
-    border-bottom:1px solid var(--line);
-    background:#0d1527;
-    overflow-x:auto;
-}
-
-.tab {
-    background:transparent;
-    color:var(--muted);
-    border:1px solid var(--line);
-    padding:8px 13px;
-    white-space:nowrap;
-}
-
-.tab.active {
-    background:#16314a;
-    color:#bcecff;
-    border-color:#27617e;
-}
-
-.panel {
-    display:none;
-    flex:1;
-    min-height:0;
-}
-
-.panel.active {
-    display:flex;
-    flex-direction:column;
-}
-
-#chat {
-    flex:1;
-    overflow-y:auto;
-    padding:24px;
-    max-width:900px;
-    width:100%;
-    margin:0 auto;
-    display:flex;
-    flex-direction:column;
-    gap:14px;
-}
-
-.msg {
-    max-width:85%;
-    padding:14px 17px;
-    border-radius:15px;
-    line-height:1.6;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-}
-
-.msg.user {
-    align-self:flex-end;
-    background:#075985;
-}
-
-.msg.bot {
-    align-self:flex-start;
-    background:var(--panel2);
-    border:1px solid var(--line);
-}
-
-.msg img {
-    max-width:260px;
-    display:block;
-    border-radius:10px;
-    margin-bottom:8px;
-}
-
-.composer {
-    padding:14px 20px 18px;
-    border-top:1px solid var(--line);
-    background:#0d1527;
-}
-
-.composer-inner {
-    max-width:900px;
-    margin:auto;
-}
-
-.tools {
-    display:flex;
-    gap:8px;
-    align-items:center;
-    flex-wrap:wrap;
-    margin-bottom:9px;
-    color:var(--muted);
-    font-size:12px;
-}
-
-.inputrow {
-    display:flex;
-    gap:9px;
-}
-
-#message {
-    flex:1;
-    min-width:0;
-    background:#080f1e;
-    border:1px solid #33445f;
-    color:white;
-    border-radius:12px;
-    padding:14px;
-    outline:none;
-}
-
-#message:focus,
-textarea:focus {
-    border-color:var(--blue);
-}
-
-.secondary {
-    background:#23334d;
-    color:#e5eefb;
-    border:1px solid #3a4b67;
-}
-
-#preview {
-    display:none;
-    max-height:65px;
-    margin-bottom:8px;
-    border-radius:8px;
-}
-
-.feature {
-    padding:30px;
-    overflow:auto;
-    max-width:1100px;
-    width:100%;
-    margin:0 auto;
-}
-
-.feature h2 {
-    margin:0 0 8px;
-}
-
-.hint {
-    color:var(--muted);
-    font-size:13px;
-    line-height:1.6;
-    margin-bottom:18px;
-}
-
-textarea {
-    width:100%;
-    min-height:110px;
-    resize:vertical;
-    background:#080f1e;
-    border:1px solid #33445f;
-    color:white;
-    border-radius:12px;
-    padding:14px;
-    outline:none;
-}
-
-.feature-actions {
-    display:flex;
-    gap:10px;
-    margin-top:12px;
-    align-items:center;
-    flex-wrap:wrap;
-}
-
-.result {
-    margin-top:22px;
-}
-
-.result img,
-.result video {
-    max-width:100%;
-    max-height:600px;
-    border-radius:14px;
-    border:1px solid var(--line);
-}
-
-.notice {
-    color:var(--muted);
-    font-size:13px;
-    margin-top:12px;
-    white-space:pre-wrap;
-    line-height:1.6;
-}
-
-.download-link {
-    display:inline-block;
-    margin-top:12px;
-    color:#38bdf8;
-    font-weight:bold;
-}
-
-.studio-grid {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 270px;
-    gap:16px;
-    margin-top:20px;
-}
-
-.scene-box {
-    background:#050a16;
-    border:1px solid var(--line);
-    border-radius:14px;
-    overflow:hidden;
-    min-height:300px;
-    position:relative;
-}
-
-#threeCanvas {
-    display:block;
-    width:100%;
-    height:100%;
-    min-height:300px;
-}
-
-.scene-label {
-    position:absolute;
-    top:12px;
-    left:12px;
-    background:#0009;
-    padding:8px 12px;
-    border-radius:8px;
-    font-size:12px;
-    pointer-events:none;
-}
-
-.control-box {
+.panel {display:none}
+.panel.active {display:block}
+.card {
     background:var(--panel);
     border:1px solid var(--line);
-    padding:16px;
-    border-radius:14px;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:18px;
 }
-
-.control-box label {
-    display:block;
-    font-size:13px;
-    color:#cbd5e1;
-    margin:14px 0 7px;
+.chat {
+    height:60vh;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+    padding:10px 0;
 }
-
-.control-box select {
-    width:100%;
-    padding:11px;
-    color:white;
-    background:#080f1e;
-    border:1px solid #33445f;
-    border-radius:9px;
+.message {
+    padding:13px 16px;
+    border-radius:13px;
+    max-width:85%;
+    white-space:pre-wrap;
+    line-height:1.5;
 }
-
-.control-box button {
-    width:100%;
-    margin-top:10px;
+.user {
+    background:#16476a;
+    align-self:flex-end;
 }
-
-#videoProgress {
-    width:100%;
+.ai {
+    background:var(--panel2);
+    align-self:flex-start;
+}
+.chat-input {
+    display:flex;
+    gap:10px;
+}
+.chat-input textarea {
+    flex:1;
+    resize:vertical;
+    min-height:48px;
+}
+.preview-image {
+    max-width:180px;
+    max-height:140px;
+    border-radius:10px;
+    margin-top:8px;
+}
+#imageResult img {
+    max-width:100%;
+    border-radius:12px;
     margin-top:15px;
-    accent-color:var(--blue);
 }
-
-@media(max-width:850px) {
-    .studio-grid {
-        grid-template-columns:1fr;
-    }
+.muted {color:var(--muted)}
+.small {font-size:13px}
+.chess-layout {
+    display:flex;
+    flex-wrap:wrap;
+    gap:25px;
+    align-items:flex-start;
 }
-
-@media(max-width:760px) {
-    .sidebar {
-        width:76px;
-        padding:12px 8px;
-    }
-
-    .brand {
-        font-size:18px;
-        text-align:center;
-    }
-
-    .brand small,
-    .side-label,
-    .history-item span,
-    .sidebar-foot {
-        display:none;
-    }
-
-    .history-item {
-        justify-content:center;
-    }
-
-    .topbar {
-        padding:0 14px;
-    }
-
-    .tabs {
-        padding:10px;
-    }
-
-    .feature {
-        padding:20px 14px;
-    }
-
-    .msg {
-        max-width:94%;
-    }
+.chess-board {
+    width:min( min(78vw, 520px), 520px);
+    aspect-ratio:1;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    border:5px solid #263650;
+    border-radius:5px;
+    overflow:hidden;
+}
+.square {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:clamp(25px,5vw,54px);
+    cursor:pointer;
+    user-select:none;
+    position:relative;
+}
+.light {background:#e8dfc8}
+.dark {background:#78916e}
+.square.selected {background:#f6d365}
+.square.possible::after {
+    content:"";
+    width:22%;
+    height:22%;
+    border-radius:50%;
+    background:#1b293d88;
+    position:absolute;
+}
+.square.lastmove {background:#baca44}
+.chess-side {
+    flex:1;
+    min-width:220px;
+}
+.chess-side select {
+    width:100%;
+    margin:6px 0 12px;
+}
+.chess-side button {margin:4px 3px 4px 0}
+#moveHistory {
+    height:180px;
+    overflow:auto;
+    background:var(--panel2);
+    padding:12px;
+    border-radius:9px;
+    line-height:1.8;
+}
+.status {
+    padding:12px;
+    border-radius:9px;
+    background:var(--panel2);
+    margin:12px 0;
+}
+@media(max-width:750px) {
+    .sidebar {width:75px;padding:10px}
+    .logo {font-size:16px}
+    .side-button {font-size:11px;padding:10px 5px;text-align:center}
+    .history {display:none}
+    .main {padding:12px}
+    .chat {height:55vh}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <aside class="sidebar">
+    <div class="logo">DenizAI</div>
 
-    <div class="brand">
-        🌊 DenizAI
-        <small>Yapay zekâ asistanın</small>
-    </div>
+    <button class="side-button active" data-panel="chatPanel">💬 Sohbet</button>
+    <button class="side-button" data-panel="imagePanel">🎨 Görsel Oluştur</button>
+    <button class="side-button" data-panel="chessPanel">♟️ Satranç</button>
 
-    <button class="new" id="newChatButton">
-        ＋ Yeni Sohbet
-    </button>
+    <button id="newChatButton" class="side-button">＋ Yeni Sohbet</button>
 
-    <div class="side-label">Sohbet geçmişi</div>
+    <div class="muted small">Sohbet geçmişi</div>
     <div id="history" class="history"></div>
-
-    <div class="sidebar-foot">
-        Sohbetlerin bu tarayıcıda saklanır.
-    </div>
-
 </aside>
 
 <main class="main">
 
-<header class="topbar">
-    <strong id="pageTitle">Sohbet</strong>
-    <span class="status" id="serverStatus">
-        Sunucu kontrol ediliyor…
-    </span>
-</header>
+<div class="topbar">
+    <h2 id="pageTitle">DenizAI Sohbet</h2>
+    <span id="serverStatus" class="muted small">Sunucu kontrol ediliyor...</span>
+</div>
 
-<nav class="tabs">
-
-    <button class="tab active" data-tab="chatPanel">
-        💬 Sohbet
-    </button>
-
-    <button class="tab" data-tab="imagePanel">
-        🎨 Görsel
-    </button>
-
-    <button class="tab" data-tab="videoPanel">
-        🎬 3D Video Stüdyosu
-    </button>
-
-</nav>
-
+<!-- SOHBET -->
 <section id="chatPanel" class="panel active">
+    <div class="card">
+        <div id="chat" class="chat"></div>
 
-    <div id="chat">
-        <div class="msg bot">
-            Merhaba! Ben DenizAI.
-            Sorularını sorabilir, fotoğraf ekleyebilir
-            veya güncel bilgileri araştırmamı isteyebilirsin.
+        <div id="preview"></div>
+
+        <div class="chat-input">
+            <textarea id="message" placeholder="DenizAI'ya bir şey sor..."></textarea>
+            <button id="send">Gönder</button>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">
+            <label class="small">
+                <input type="file" id="imageFile" accept="image/*" hidden>
+                <button type="button" id="uploadButton">📷 Fotoğraf ekle</button>
+            </label>
+            <label class="small">
+                <input type="checkbox" id="webSearch">
+                İnternette ara
+            </label>
+            <span id="fileName" class="muted small"></span>
         </div>
     </div>
-
-    <div class="composer">
-        <div class="composer-inner">
-
-            <div class="tools">
-
-                <label>
-                    <input type="checkbox" id="webSearch">
-                    Güncel bilgi için Google'da ara
-                </label>
-
-                <label class="secondary"
-                    style="padding:7px 10px;border-radius:8px;cursor:pointer">
-
-                    📎 Fotoğraf
-
-                    <input
-                        id="imageFile"
-                        type="file"
-                        accept="image/*"
-                        hidden
-                    >
-                </label>
-
-                <span id="fileName"></span>
-
-            </div>
-
-            <img id="preview">
-
-            <div class="inputrow">
-                <input
-                    id="message"
-                    placeholder="DenizAI'ye bir soru sor…"
-                    autocomplete="off"
-                >
-                <button id="send">Gönder</button>
-            </div>
-
-        </div>
-    </div>
-
 </section>
 
+<!-- GÖRSEL OLUŞTURMA -->
 <section id="imagePanel" class="panel">
-
-    <div class="feature">
-
-        <h2>🎨 Görsel oluştur</h2>
-
-        <p class="hint">
-            Nasıl bir görsel istediğini ayrıntılı anlat.
-            Görsel üretimi sunucundaki Cloudflare API bağlantısına bağlıdır.
-        </p>
-
-        <textarea
-            id="imagePrompt"
-            placeholder="Örnek: Gün batımında, mor ve mavi ışıklarla aydınlanan büyülü bir şehir..."
-        ></textarea>
-
-        <div class="feature-actions">
-            <button id="makeImage">Görsel oluştur</button>
-        </div>
-
-        <div id="imageNotice" class="notice"></div>
-        <div id="imageResult" class="result"></div>
-
+    <div class="card">
+        <h2>🎨 Görsel Oluştur</h2>
+        <p class="muted">Nasıl bir görsel istediğini anlat.</p>
+        <textarea id="imagePrompt" style="width:100%;min-height:120px"
+        placeholder="Örneğin: Uzayda uçan sevimli bir robot..."></textarea>
+        <br><br>
+        <button id="makeImage">Görsel Oluştur</button>
+        <p id="imageNotice" class="muted"></p>
+        <div id="imageResult"></div>
     </div>
-
 </section>
 
-<section id="videoPanel" class="panel">
+<!-- SATRANÇ -->
+<section id="chessPanel" class="panel">
+    <div class="card">
+        <h2>♟️ DenizAI Satranç</h2>
+        <p class="muted">Arkadaşınla veya bilgisayara karşı satranç oyna.</p>
 
-    <div class="feature">
-
-        <h2>🎬 DenizAI 3D Video Stüdyosu</h2>
-
-        <p class="hint">
-            Three.js ile tarayıcında üç boyutlu sahneler oluştur.
-            Kamera ve nesneler hareket eder. Animasyonu video olarak kaydedebilirsin.
-            Bu özellik gerçek zamanlı 3D animasyon üretir; metinden fotogerçekçi AI video üretmez.
-        </p>
-
-        <label>Video açıklaması</label>
-
-        <textarea
-            id="videoPrompt"
-            placeholder="Örnek: Uzayda süzülen bir keşif gemisi, mor bir gezegen ve parlak yıldızlar..."
-        ></textarea>
-
-        <div class="studio-grid">
-
+        <div class="chess-layout">
             <div>
-
-                <div class="scene-box" id="sceneBox">
-                    <canvas id="threeCanvas"></canvas>
-                    <div class="scene-label" id="sceneLabel">
-                        DenizAI 3D Sahne
-                    </div>
-                </div>
-
-                <div id="videoNotice" class="notice">
-                    3D sahne hazırlanıyor...
-                </div>
-
-                <progress
-                    id="videoProgress"
-                    value="0"
-                    max="100"
-                    style="display:none">
-                </progress>
-
-                <div id="videoResult" class="result"></div>
-
+                <div id="chessBoard" class="chess-board"></div>
             </div>
 
-            <div class="control-box">
-
-                <strong>⚙️ Sahne ayarları</strong>
-
-                <label>Sahne türü</label>
-
-                <select id="sceneType">
-                    <option value="space">🌌 Uzay</option>
-                    <option value="nature">🌳 Doğa</option>
-                    <option value="city">🌆 Şehir</option>
-                    <option value="sea">🌊 Deniz</option>
+            <div class="chess-side">
+                <label>Oyun modu</label>
+                <select id="gameMode">
+                    <option value="computer">Bilgisayara karşı</option>
+                    <option value="two">İki kişilik</option>
                 </select>
 
-                <label>Video süresi</label>
+                <div id="computerSettings">
+                    <label>Taş rengin</label>
+                    <select id="humanColor">
+                        <option value="w">Beyaz</option>
+                        <option value="b">Siyah</option>
+                    </select>
 
-                <select id="videoDuration">
-                    <option value="10">10 saniye</option>
-                    <option value="30">30 saniye</option>
-                    <option value="60">1 dakika</option>
-                    <option value="120">2 dakika</option>
-                </select>
+                    <label>Bilgisayar seviyesi</label>
+                    <select id="difficulty">
+                        <option value="1">Kolay</option>
+                        <option value="5" selected>Orta</option>
+                        <option value="10">Zor</option>
+                    </select>
+                </div>
 
-                <button id="updateScene">
-                    🔄 Sahneyi yenile
-                </button>
+                <div id="chessStatus" class="status">Beyazın sırası.</div>
 
-                <button id="makeVideo">
-                    ▶ Videoyu kaydet
-                </button>
+                <button id="newGame">↻ Yeni Oyun</button>
+                <button id="undoMove">↶ Geri Al</button>
 
-                <button id="stopVideo" class="secondary" disabled>
-                    ■ Kaydı durdur
-                </button>
-
-                <p class="notice">
-                    Kayıt formatı: WebM
-                    <br>
-                    Ücretsizdir. Tarayıcının işlem gücünü kullanır.
-                </p>
-
+                <h3>Hamle geçmişi</h3>
+                <div id="moveHistory"></div>
             </div>
-
         </div>
-
     </div>
-
 </section>
 
 </main>
 </div>
 
-<script type="module">
-
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-
+<script>
 const $ = id => document.getElementById(id);
 
+/* -------------------------
+   SEKME SİSTEMİ
+------------------------- */
 
-// ==========================================
-// SOHBET VERİLERİ
-// ==========================================
+document.querySelectorAll(".side-button[data-panel]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".side-button[data-panel]").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
 
-let chats = [];
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        $(button.dataset.panel).classList.add("active");
 
-try {
-    chats = JSON.parse(
-        localStorage.getItem("denizai_chats") || "[]"
-    );
+        const titles = {
+            chatPanel:"DenizAI Sohbet",
+            imagePanel:"Görsel Oluştur",
+            chessPanel:"DenizAI Satranç"
+        };
 
-    if (!Array.isArray(chats)) chats = [];
-} catch {
-    chats = [];
-}
+        $("pageTitle").textContent = titles[button.dataset.panel];
+    });
+});
 
-let currentId = null;
+/* -------------------------
+   SOHBET SİSTEMİ
+------------------------- */
+
+let chats = JSON.parse(localStorage.getItem("denizai_chats") || "[]");
+let currentChat = null;
 let selectedImage = null;
-let selectedDataUrl = null;
 
-function save() {
-    localStorage.setItem(
-        "denizai_chats",
-        JSON.stringify(chats)
-    );
-    renderHistory();
+function saveChats() {
+    localStorage.setItem("denizai_chats", JSON.stringify(chats));
 }
 
-function currentChat() {
-    return chats.find(c => c.id === currentId);
-}
-
-function newChat() {
-
-    const c = {
+function createChat() {
+    currentChat = {
         id:crypto.randomUUID(),
         title:"Yeni sohbet",
         messages:[],
         updated:Date.now()
     };
 
-    chats.unshift(c);
-    currentId = c.id;
-
-    save();
+    chats.unshift(currentChat);
+    saveChats();
+    renderHistory();
     renderChat();
-    showTab("chatPanel");
 }
 
 function renderHistory() {
-
     $("history").innerHTML = "";
 
-    chats.sort((a,b) => b.updated-a.updated)
-    .forEach(c => {
+    chats.forEach(chat => {
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.textContent = chat.title;
 
-        const row = document.createElement("div");
-
-        row.className =
-            "history-item" +
-            (c.id === currentId ? " active" : "");
-
-        const name = document.createElement("span");
-        name.textContent = c.title || "Yeni sohbet";
-
-        const del = document.createElement("button");
-        del.className = "delete";
-        del.textContent = "×";
-        del.title = "Sohbeti sil";
-
-        del.onclick = e => {
-
-            e.stopPropagation();
-
-            chats = chats.filter(x => x.id !== c.id);
-
-            if (currentId === c.id) {
-                currentId = null;
-            }
-
-            save();
-
-            if (!currentId) {
-                newChat();
-            } else {
-                renderChat();
-            }
+        item.onclick = () => {
+            currentChat = chat;
+            renderChat();
+            renderHistory();
         };
 
-        row.append(name,del);
-        row.onclick = () => openChat(c.id);
+        if(currentChat && currentChat.id === chat.id) {
+            item.style.background = "var(--panel2)";
+        }
 
-        $("history").append(row);
+        $("history").appendChild(item);
     });
-}
-
-function openChat(id) {
-    currentId = id;
-    renderHistory();
-    renderChat();
-    showTab("chatPanel");
 }
 
 function renderChat() {
+    $("chat").innerHTML = "";
 
-    const box = $("chat");
-    box.innerHTML = "";
+    if(!currentChat) return;
 
-    const c = currentChat();
+    currentChat.messages.forEach(msg => {
+        const div = document.createElement("div");
+        div.className = "message " + (msg.role === "user" ? "user" : "ai");
+        div.textContent = msg.text || "";
 
-    if (!c) {
-        addMessage(
-            "Merhaba! Ben DenizAI. Nasıl yardımcı olayım?",
-            "bot"
-        );
-        return;
-    }
+        if(msg.image) {
+            const img = document.createElement("img");
+            img.src = msg.image;
+            img.className = "preview-image";
+            div.appendChild(document.createElement("br"));
+            div.appendChild(img);
+        }
 
-    c.messages.forEach(m => {
-        addMessage(m.text,m.role,m.image,false);
+        $("chat").appendChild(div);
     });
 
-    box.scrollTop = box.scrollHeight;
+    $("chat").scrollTop = $("chat").scrollHeight;
 }
 
-function addMessage(text,role,image=null,scroll=true) {
+$("newChatButton").onclick = createChat;
 
-    const el = document.createElement("div");
-    el.className = "msg " + role;
+$("uploadButton").onclick = () => $("imageFile").click();
 
-    if (image) {
-        const im = document.createElement("img");
-        im.src = image;
-        el.append(im);
-    }
+$("imageFile").addEventListener("change", event => {
+    const file = event.target.files[0];
+    if(!file) return;
 
-    const t = document.createElement("div");
-    t.textContent = text;
+    const reader = new FileReader();
 
-    el.append(t);
-    $("chat").append(el);
+    reader.onload = () => {
+        selectedImage = reader.result;
+        $("preview").innerHTML = "";
 
-    if (scroll) {
-        $("chat").scrollTop = $("chat").scrollHeight;
-    }
+        const img = document.createElement("img");
+        img.src = selectedImage;
+        img.className = "preview-image";
 
-    return el;
-}
+        $("preview").appendChild(img);
+        $("fileName").textContent = file.name;
+    };
 
-$("newChatButton").onclick = newChat;
-
-
-// ==========================================
-// SEKME SİSTEMİ
-// ==========================================
-
-function showTab(id) {
-
-    document.querySelectorAll(".panel").forEach(p => {
-        p.classList.toggle("active",p.id === id);
-    });
-
-    document.querySelectorAll(".tab").forEach(b => {
-        b.classList.toggle(
-            "active",
-            b.dataset.tab === id
-        );
-    });
-
-    $("pageTitle").textContent =
-        id === "chatPanel" ? "Sohbet" :
-        id === "imagePanel" ? "Görsel oluştur" :
-        "3D Video Stüdyosu";
-
-    if (id === "videoPanel") {
-        setTimeout(resizeThree,100);
-    }
-}
-
-document.querySelectorAll(".tab").forEach(b => {
-    b.onclick = () => showTab(b.dataset.tab);
+    reader.readAsDataURL(file);
 });
 
-
-// ==========================================
-// FOTOĞRAF SEÇİMİ
-// ==========================================
-
-$("imageFile").onchange = async e => {
-
-    const file = e.target.files[0];
-    if (!file) return;
-
-    if (file.size > 8*1024*1024) {
-        alert("Fotoğraf 8 MB'dan küçük olmalı.");
-        e.target.value = "";
-        return;
-    }
-
-    try {
-
-        const data = await new Promise((resolve,reject) => {
-
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = reject;
-            r.readAsDataURL(file);
-
-        });
-
-        selectedDataUrl = data;
-        selectedImage = data.split(",")[1];
-
-        $("preview").src = data;
-        $("preview").style.display = "block";
-        $("fileName").textContent = file.name;
-
-    } catch {
-        alert("Fotoğraf okunamadı.");
-    }
-};
-
-
-// ==========================================
-// YAPAY ZEKA SOHBETİ
-// ==========================================
-
 async function sendMessage() {
+    const text = $("message").value.trim();
 
-    const input = $("message");
-    const text = input.value.trim();
+    if(!text && !selectedImage) return;
 
-    if (!text && !selectedImage) return;
+    if(!currentChat) createChat();
 
-    if (!currentChat()) newChat();
-
-    const c = currentChat();
-    const img = selectedDataUrl;
-
-    const userText = text ||
-        "Bu fotoğraftaki soruyu inceleyip açıklar mısın?";
-
-    c.messages.push({
+    const userMessage = {
         role:"user",
-        text:userText,
-        image:img
-    });
+        text:text,
+        image:selectedImage
+    };
 
-    c.updated = Date.now();
+    currentChat.messages.push(userMessage);
 
-    if (c.messages.length === 1) {
-        c.title = userText.slice(0,38);
+    if(currentChat.messages.length === 1) {
+        currentChat.title = text.slice(0,35) || "Fotoğraflı sohbet";
     }
 
-    addMessage(userText,"user",img);
-
-    input.value = "";
-
-    const image = selectedImage;
-
-    selectedImage = null;
-    selectedDataUrl = null;
-
-    $("preview").style.display = "none";
-    $("imageFile").value = "";
+    $("message").value = "";
+    $("preview").innerHTML = "";
     $("fileName").textContent = "";
 
-    save();
+    const imageToSend = selectedImage;
+    selectedImage = null;
 
-    const loading = addMessage(
-        "DenizAI düşünüyor…",
-        "bot"
-    );
+    renderChat();
+    renderHistory();
+    saveChats();
 
-    $("send").disabled = true;
+    const loading = document.createElement("div");
+    loading.className = "message ai";
+    loading.textContent = "DenizAI düşünüyor...";
+    $("chat").appendChild(loading);
 
     try {
-
-        const history = c.messages.map(m => ({
-            rol:m.role === "user" ? "user" : "model",
-            metin:m.text
-        }));
-
-        const res = await fetch("/sor", {
-
+        const response = await fetch("/sor", {
             method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
+            headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
-                gecmis:history,
-                resim:image,
+                gecmis:currentChat.messages.map(m => ({
+                    rol:m.role === "user" ? "user" : "model",
+                    metin:m.text
+                })),
+                resim:imageToSend ? imageToSend.split(",")[1] : null,
                 resim_turu:"image/jpeg",
                 web_search:$("webSearch").checked
             })
         });
 
-        const data = await res.json();
+        const data = await response.json();
 
-        loading.remove();
-
-        if (!res.ok || data.hata) {
-            throw new Error(data.hata || "Sunucu hatası");
+        if(!response.ok) {
+            throw new Error(data.error || data.hata || "Sunucu hatası");
         }
 
-        c.messages.push({
-            role:"bot",
-            text:data.cevap
+        const answer = data.cevap || data.response || data.text || data.message || "Yanıt alınamadı.";
+
+        currentChat.messages.push({
+            role:"assistant",
+            text:answer
         });
 
-        c.updated = Date.now();
+        saveChats();
+        renderChat();
 
-        addMessage(data.cevap,"bot");
-        save();
+    } catch(error) {
+        currentChat.messages.push({
+            role:"assistant",
+            text:"Hata: " + error.message
+        });
 
-    } catch(err) {
-
-        loading.remove();
-        addMessage("Hata: "+err.message,"bot");
-
-    } finally {
-        $("send").disabled = false;
-        input.focus();
+        saveChats();
+        renderChat();
     }
 }
 
 $("send").onclick = sendMessage;
 
-$("message").onkeydown = e => {
-    if (e.key === "Enter") sendMessage();
-};
+$("message").addEventListener("keydown", event => {
+    if(event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
 
-
-// ==========================================
-// GÖRSEL OLUŞTURMA
-// ==========================================
+/* -------------------------
+   GÖRSEL OLUŞTURMA
+------------------------- */
 
 $("makeImage").onclick = async () => {
-
     const prompt = $("imagePrompt").value.trim();
 
-    if (!prompt) {
-        $("imageNotice").textContent =
-            "Önce bir açıklama yazmalısın.";
+    if(!prompt) {
+        $("imageNotice").textContent = "Önce bir görsel açıklaması yaz.";
         return;
     }
 
     $("makeImage").disabled = true;
-    $("imageNotice").textContent =
-        "Görsel hazırlanıyor...";
-
+    $("imageNotice").textContent = "Görsel hazırlanıyor...";
     $("imageResult").innerHTML = "";
 
     try {
-
-        const r = await fetch("/gorsel", {
-
+        const response = await fetch("/gorsel", {
             method:"POST",
-
-            headers:{
-                "Content-Type":"application/json"
-            },
-
+            headers:{"Content-Type":"application/json"},
             body:JSON.stringify({prompt})
         });
 
-        const d = await r.json();
+        const data = await response.json();
 
-        if (!r.ok || d.hata) {
-            throw Error(d.hata || "Üretim başarısız.");
+        if(!response.ok) {
+            throw new Error(data.error || data.hata || "Görsel oluşturulamadı.");
         }
 
-        const img = document.createElement("img");
-        img.src = d.image;
+        const imageUrl = data.image || data.url || data.gorsel;
 
-        const download = document.createElement("a");
-        download.href = d.image;
-        download.download = "DenizAI-Gorsel.jpg";
-        download.textContent = "⬇ Görseli indir";
-        download.className = "download-link";
+        if(imageUrl) {
+            const img = document.createElement("img");
+            img.src = imageUrl;
+            $("imageResult").appendChild(img);
+        } else if(data.base64) {
+            const img = document.createElement("img");
+            img.src = "data:image/png;base64," + data.base64;
+            $("imageResult").appendChild(img);
+        } else {
+            throw new Error("Sunucudan görsel bağlantısı gelmedi.");
+        }
 
-        $("imageResult").append(img,download);
-        $("imageNotice").textContent = "Görsel hazır.";
+        $("imageNotice").textContent = "Görsel hazır!";
 
-    } catch(e) {
-
-        $("imageNotice").textContent =
-            "Hata: "+e.message;
-
-    } finally {
-        $("makeImage").disabled = false;
+    } catch(error) {
+        $("imageNotice").textContent = "Hata: " + error.message;
     }
+
+    $("makeImage").disabled = false;
 };
 
+/* -------------------------
+   SATRANÇ
+------------------------- */
 
-// ==========================================
-// 3D SAHNE MOTORU
-// ==========================================
+const chess = new Chess();
 
-const canvas = $("threeCanvas");
+const pieces = {
+    wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
+    bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
+};
 
-const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias:true,
-    preserveDrawingBuffer:true
-});
+let selectedSquare = null;
+let legalMoves = [];
+let lastMove = null;
+let engine = null;
+let engineReady = false;
+let waitingForEngine = false;
 
-renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio,2)
-);
+function getSquareName(row,col) {
+    return "abcdefgh"[col] + (8-row);
+}
 
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+function renderBoard() {
+    const board = chess.board();
+    const element = $("chessBoard");
 
-const scene = new THREE.Scene();
+    element.innerHTML = "";
 
-scene.background = new THREE.Color("#030817");
-scene.fog = new THREE.Fog("#030817",30,100);
+    const humanColor = $("humanColor").value;
+    const flipped = $("gameMode").value === "computer" && humanColor === "b";
 
-const camera = new THREE.PerspectiveCamera(
-    50,1,0.1,200
-);
+    for(let r=0;r<8;r++) {
+        for(let c=0;c<8;c++) {
+            const row = flipped ? 7-r : r;
+            const col = flipped ? 7-c : c;
 
-camera.position.set(0,5,15);
+            const squareName = getSquareName(row,col);
+            const piece = board[row][col];
 
-const ambient = new THREE.HemisphereLight(
-    0xbad8ff,
-    0x18213a,
-    1.5
-);
+            const square = document.createElement("div");
 
-scene.add(ambient);
+            square.className = "square " + ((row+col)%2===0 ? "light" : "dark");
 
-const mainLight = new THREE.DirectionalLight(
-    0xffffff,3
-);
-
-mainLight.position.set(5,10,8);
-mainLight.castShadow = true;
-scene.add(mainLight);
-
-const blueLight = new THREE.PointLight(
-    0x38bdf8,40,40
-);
-
-blueLight.position.set(-6,3,4);
-scene.add(blueLight);
-
-let objects = [];
-let stars = null;
-let currentScene = "space";
-let clock = new THREE.Clock();
-let ship = null;
-let planet = null;
-let water = null;
-let cityBuildings = [];
-
-function clearScene() {
-
-    objects.forEach(obj => {
-
-        scene.remove(obj);
-
-        obj.traverse(child => {
-
-            if (child.geometry) {
-                child.geometry.dispose();
+            if(selectedSquare === squareName) {
+                square.classList.add("selected");
             }
 
-            if (child.material) {
+            if(lastMove && (lastMove.from === squareName || lastMove.to === squareName)) {
+                square.classList.add("lastmove");
+            }
 
-                if (Array.isArray(child.material)) {
-                    child.material.forEach(m => m.dispose());
-                } else {
-                    child.material.dispose();
+            if(legalMoves.some(m => m.to === squareName)) {
+                square.classList.add("possible");
+            }
+
+            if(piece) {
+                square.textContent = pieces[piece.color + piece.type];
+            }
+
+            square.onclick = () => handleSquareClick(squareName);
+
+            element.appendChild(square);
+        }
+    }
+
+    renderChessInfo();
+}
+
+function handleSquareClick(square) {
+    if(waitingForEngine || chess.game_over()) return;
+
+    if($("gameMode").value === "computer") {
+        const humanColor = $("humanColor").value;
+        if(chess.turn() !== humanColor) return;
+    }
+
+    const piece = chess.get(square);
+
+    if(selectedSquare) {
+        const possible = legalMoves.find(m => m.to === square);
+
+        if(possible) {
+            makeMove(selectedSquare,square);
+            return;
+        }
+    }
+
+    if(piece && piece.color === chess.turn()) {
+        selectedSquare = square;
+        legalMoves = chess.moves({
+            square:square,
+            verbose:true
+        });
+
+        renderBoard();
+    } else {
+        selectedSquare = null;
+        legalMoves = [];
+        renderBoard();
+    }
+}
+
+function makeMove(from,to) {
+    try {
+        const move = chess.move({
+            from:from,
+            to:to,
+            promotion:"q"
+        });
+
+        if(!move) return;
+
+        lastMove = move;
+        selectedSquare = null;
+        legalMoves = [];
+
+        renderBoard();
+
+        if(!chess.game_over() && $("gameMode").value === "computer") {
+            const humanColor = $("humanColor").value;
+
+            if(chess.turn() !== humanColor) {
+                computerMove();
+            }
+        }
+    } catch(error) {
+        console.log(error);
+    }
+}
+
+function renderChessInfo() {
+    let status = "";
+
+    if(chess.in_checkmate()) {
+        status = "Şah mat! " + (chess.turn() === "w" ? "Siyah" : "Beyaz") + " kazandı.";
+    } else if(chess.in_draw()) {
+        status = "Oyun berabere!";
+    } else if(chess.in_check()) {
+        status = "Şah! " + (chess.turn() === "w" ? "Beyaz" : "Siyah") + " dikkatli olmalı.";
+    } else {
+        status = (chess.turn() === "w" ? "Beyazın" : "Siyahın") + " sırası.";
+    }
+
+    if(waitingForEngine) {
+        status = "Bilgisayar düşünüyor...";
+    }
+
+    $("chessStatus").textContent = status;
+
+    const history = chess.history();
+
+    let html = "";
+
+    for(let i=0;i<history.length;i+=2) {
+        html += (Math.floor(i/2)+1) + ". " + history[i] + " " + (history[i+1] || "") + "<br>";
+    }
+
+    $("moveHistory").innerHTML = html || "Henüz hamle yapılmadı.";
+}
+
+function newChessGame() {
+    chess.reset();
+
+    selectedSquare = null;
+    legalMoves = [];
+    lastMove = null;
+    waitingForEngine = false;
+
+    renderBoard();
+
+    if($("gameMode").value === "computer" && $("humanColor").value === "b") {
+        computerMove();
+    }
+}
+
+/* -------------------------
+   STOCKFISH 19 MOTORU
+------------------------- */
+
+function loadEngine() {
+    if(engine) return;
+
+    try {
+        const workerCode = `
+            importScripts("https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js");
+        `;
+
+        const blob = new Blob([workerCode], {type:"application/javascript"});
+        const workerUrl = URL.createObjectURL(blob);
+
+        engine = new Worker(workerUrl);
+
+        engine.onmessage = event => {
+            const line = event.data;
+
+            if(line === "uciok") {
+                engineReady = true;
+                engine.postMessage("isready");
+            }
+
+            if(line === "readyok") {
+                engineReady = true;
+            }
+
+            if(typeof line === "string" && line.startsWith("bestmove")) {
+                const bestMove = line.split(" ")[1];
+
+                if(bestMove && bestMove !== "(none)") {
+                    const from = bestMove.substring(0,2);
+                    const to = bestMove.substring(2,4);
+                    const promotion = bestMove.substring(4,5);
+
+                    const move = chess.move({
+                        from:from,
+                        to:to,
+                        promotion:promotion || "q"
+                    });
+
+                    if(move) lastMove = move;
                 }
+
+                waitingForEngine = false;
+                renderBoard();
             }
-        });
-    });
+        };
 
-    objects = [];
-    stars = null;
-    ship = null;
-    planet = null;
-    water = null;
-    cityBuildings = [];
+        engine.onerror = error => {
+            console.error("Satranç motoru hatası:",error);
+            waitingForEngine = false;
+            $("chessStatus").textContent = "Bilgisayar motoru yüklenemedi.";
+        };
+
+        engine.postMessage("uci");
+
+    } catch(error) {
+        $("chessStatus").textContent = "Satranç motoru başlatılamadı.";
+    }
 }
 
-function addObject(obj) {
-    scene.add(obj);
-    objects.push(obj);
-    return obj;
+function computerMove() {
+    if(chess.game_over()) return;
+
+    loadEngine();
+
+    if(!engine) return;
+
+    waitingForEngine = true;
+    renderBoard();
+
+    const depth = Number($("difficulty").value);
+
+    engine.postMessage("position fen " + chess.fen());
+    engine.postMessage("go depth " + depth);
 }
 
+/* -------------------------
+   SATRANÇ KONTROLLERİ
+------------------------- */
 
-// ==========================================
-// YILDIZLAR
-// ==========================================
+$("newGame").onclick = newChessGame;
 
-function createStars() {
+$("undoMove").onclick = () => {
+    if(waitingForEngine) return;
 
-    const count = 1800;
+    chess.undo();
 
-    const positions = new Float32Array(count*3);
-
-    for (let i=0;i<count;i++) {
-
-        positions[i*3] =
-            (Math.random()-0.5)*100;
-
-        positions[i*3+1] =
-            (Math.random()-0.5)*65;
-
-        positions[i*3+2] =
-            (Math.random()-0.5)*100;
+    if($("gameMode").value === "computer" && chess.history().length > 0) {
+        chess.undo();
     }
 
-    const geometry = new THREE.BufferGeometry();
+    selectedSquare = null;
+    legalMoves = [];
 
-    geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(positions,3)
-    );
+    const history = chess.history();
+    lastMove = history.length ? chess.history({verbose:true}).slice(-1)[0] : null;
 
-    const material = new THREE.PointsMaterial({
-        color:0xffffff,
-        size:0.13,
-        transparent:true,
-        opacity:0.9
-    });
-
-    stars = new THREE.Points(geometry,material);
-    addObject(stars);
-}
-
-
-// ==========================================
-// 3D GEZEGEN
-// ==========================================
-
-function createPlanet(x,y,z,size,color) {
-
-    const group = new THREE.Group();
-
-    const sphere = new THREE.Mesh(
-
-        new THREE.SphereGeometry(size,64,48),
-
-        new THREE.MeshStandardMaterial({
-            color,
-            roughness:0.85,
-            metalness:0.05
-        })
-    );
-
-    sphere.castShadow = true;
-    sphere.receiveShadow = true;
-
-    group.add(sphere);
-
-    const ring = new THREE.Mesh(
-
-        new THREE.TorusGeometry(
-            size*1.55,
-            size*0.055,
-            16,
-            120
-        ),
-
-        new THREE.MeshStandardMaterial({
-            color:"#c4b5fd",
-            metalness:0.6,
-            roughness:0.35
-        })
-    );
-
-    ring.rotation.x = Math.PI/2.5;
-    group.add(ring);
-
-    group.position.set(x,y,z);
-
-    planet = group;
-
-    return addObject(group);
-}
-
-
-// ==========================================
-// 3D UZAY GEMİSİ
-// ==========================================
-
-function createShip() {
-
-    const group = new THREE.Group();
-
-    const body = new THREE.Mesh(
-
-        new THREE.ConeGeometry(0.8,3,8),
-
-        new THREE.MeshStandardMaterial({
-            color:"#e2e8f0",
-            metalness:0.8,
-            roughness:0.25
-        })
-    );
-
-    body.rotation.z = -Math.PI/2;
-    body.rotation.x = Math.PI/2;
-    group.add(body);
-
-    const cockpit = new THREE.Mesh(
-
-        new THREE.SphereGeometry(0.4,32,24),
-
-        new THREE.MeshPhysicalMaterial({
-            color:"#38bdf8",
-            metalness:0.6,
-            roughness:0.12,
-            transparent:true,
-            opacity:0.9
-        })
-    );
-
-    cockpit.position.set(0,0.35,0);
-    group.add(cockpit);
-
-    const wingMaterial = new THREE.MeshStandardMaterial({
-        color:"#64748b",
-        metalness:0.8,
-        roughness:0.3
-    });
-
-    for (const side of [-1,1]) {
-
-        const wing = new THREE.Mesh(
-            new THREE.BoxGeometry(1.3,0.12,1.2),
-            wingMaterial
-        );
-
-        wing.position.set(0,-0.2,side*0.65);
-        group.add(wing);
-    }
-
-    const flame = new THREE.Mesh(
-
-        new THREE.ConeGeometry(0.22,1.1,24),
-
-        new THREE.MeshBasicMaterial({
-            color:"#fb923c"
-        })
-    );
-
-    flame.rotation.z = Math.PI/2;
-    flame.position.x = 1.8;
-    group.add(flame);
-
-    group.position.set(-2,0,1);
-    group.rotation.z = -0.15;
-
-    ship = group;
-
-    return addObject(group);
-}
-
-
-// ==========================================
-// DOĞA SAHNESİ
-// ==========================================
-
-function createNature() {
-
-    scene.background = new THREE.Color("#8ac7ed");
-    scene.fog = new THREE.Fog("#b7e1c1",25,90);
-
-    const ground = new THREE.Mesh(
-
-        new THREE.PlaneGeometry(120,120),
-
-        new THREE.MeshStandardMaterial({
-            color:"#3c9a52",
-            roughness:1
-        })
-    );
-
-    ground.rotation.x = -Math.PI/2;
-    ground.position.y = -1;
-    ground.receiveShadow = true;
-
-    addObject(ground);
-
-    const sun = new THREE.Mesh(
-
-        new THREE.SphereGeometry(3,40,40),
-
-        new THREE.MeshBasicMaterial({
-            color:"#ffe59a"
-        })
-    );
-
-    sun.position.set(12,12,-30);
-    addObject(sun);
-
-    const trunkMaterial = new THREE.MeshStandardMaterial({
-        color:"#704321"
-    });
-
-    const leavesMaterial = new THREE.MeshStandardMaterial({
-        color:"#167a3a",
-        roughness:0.9
-    });
-
-    for (let i=0;i<24;i++) {
-
-        const x = (Math.random()-0.5)*35;
-        const z = (Math.random()-0.5)*35;
-
-        const tree = new THREE.Group();
-
-        const trunk = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.25,0.4,2.5,12),
-            trunkMaterial
-        );
-
-        trunk.position.y = 0.25;
-        tree.add(trunk);
-
-        const leaves = new THREE.Mesh(
-            new THREE.SphereGeometry(1.4,20,16),
-            leavesMaterial
-        );
-
-        leaves.position.y = 2;
-        leaves.scale.y = 1.2;
-        tree.add(leaves);
-
-        tree.position.set(x,0,z);
-
-        addObject(tree);
-    }
-
-    camera.position.set(0,7,19);
-}
-
-
-// ==========================================
-// ŞEHİR SAHNESİ
-// ==========================================
-
-function createCity() {
-
-    scene.background = new THREE.Color("#111827");
-    scene.fog = new THREE.Fog("#111827",30,100);
-
-    const ground = new THREE.Mesh(
-
-        new THREE.PlaneGeometry(100,100),
-
-        new THREE.MeshStandardMaterial({
-            color:"#202a3a",
-            roughness:1
-        })
-    );
-
-    ground.rotation.x = -Math.PI/2;
-    ground.position.y = -1;
-    addObject(ground);
-
-    for (let i=0;i<28;i++) {
-
-        const height = 3+Math.random()*12;
-
-        const building = new THREE.Mesh(
-
-            new THREE.BoxGeometry(
-                1.8+Math.random()*1.5,
-                height,
-                2
-            ),
-
-            new THREE.MeshStandardMaterial({
-                color:new THREE.Color().setHSL(
-                    0.58,
-                    0.25,
-                    0.15+Math.random()*0.15
-                ),
-                roughness:0.7
-            })
-        );
-
-        building.position.set(
-            (Math.random()-0.5)*30,
-            height/2-1,
-            -5-Math.random()*35
-        );
-
-        building.castShadow = true;
-
-        addObject(building);
-        cityBuildings.push(building);
-
-        for (let j=0;j<5;j++) {
-
-            const windowMesh = new THREE.Mesh(
-
-                new THREE.BoxGeometry(0.22,0.35,0.05),
-
-                new THREE.MeshBasicMaterial({
-                    color:Math.random()>0.3
-                        ? "#ffd76a"
-                        : "#53647c"
-                })
-            );
-
-            windowMesh.position.set(
-                building.position.x+
-                (Math.random()-0.5)*1.1,
-                -0.7+Math.random()*(height-1),
-                building.position.z+1.03
-            );
-
-            addObject(windowMesh);
-        }
-    }
-
-    camera.position.set(0,5,20);
-}
-
-
-// ==========================================
-// DENİZ SAHNESİ
-// ==========================================
-
-function createSea() {
-
-    scene.background = new THREE.Color("#5aa8d9");
-    scene.fog = new THREE.Fog("#0e7490",30,100);
-
-    const ocean = new THREE.Mesh(
-
-        new THREE.PlaneGeometry(120,120,80,80),
-
-        new THREE.MeshStandardMaterial({
-            color:"#087eae",
-            roughness:0.2,
-            metalness:0.3,
-            side:THREE.DoubleSide
-        })
-    );
-
-    ocean.rotation.x = -Math.PI/2;
-    ocean.position.y = -1;
-
-    water = ocean;
-
-    addObject(ocean);
-
-    const sun = new THREE.Mesh(
-
-        new THREE.SphereGeometry(2.5,32,32),
-
-        new THREE.MeshBasicMaterial({
-            color:"#ffe29a"
-        })
-    );
-
-    sun.position.set(12,10,-25);
-    addObject(sun);
-
-    const boat = new THREE.Group();
-
-    const hull = new THREE.Mesh(
-
-        new THREE.BoxGeometry(3.5,0.5,1.3),
-
-        new THREE.MeshStandardMaterial({
-            color:"#7c3f18",
-            roughness:0.65
-        })
-    );
-
-    boat.add(hull);
-
-    const mast = new THREE.Mesh(
-
-        new THREE.CylinderGeometry(0.06,0.06,3,12),
-
-        new THREE.MeshStandardMaterial({
-            color:"#e5e7eb"
-        })
-    );
-
-    mast.position.y = 1.6;
-    boat.add(mast);
-
-    const sail = new THREE.Mesh(
-
-        new THREE.PlaneGeometry(1.6,2.1),
-
-        new THREE.MeshStandardMaterial({
-            color:"#ffffff",
-            side:THREE.DoubleSide
-        })
-    );
-
-    sail.position.set(0,1.6,0);
-    sail.rotation.y = 0.3;
-    boat.add(sail);
-
-    boat.position.set(0,0,0);
-
-    addObject(boat);
-    ship = boat;
-
-    camera.position.set(0,7,19);
-}
-
-
-// ==========================================
-// SAHNE OLUŞTURMA
-// ==========================================
-
-function buildScene(type) {
-
-    clearScene();
-
-    currentScene = type;
-
-    scene.background = new THREE.Color("#030817");
-    scene.fog = new THREE.Fog("#030817",30,100);
-
-    camera.position.set(0,5,15);
-
-    mainLight.intensity = 3;
-    blueLight.intensity = 40;
-
-    if (type === "space") {
-
-        createStars();
-
-        createPlanet(
-            5,2,-12,3,"#8465c9"
-        );
-
-        createShip();
-
-        camera.position.set(0,4,17);
-
-        scene.background = new THREE.Color("#030617");
-
-        $("sceneLabel").textContent =
-            "🌌 3D Uzay Sahnesi";
-    }
-
-    if (type === "nature") {
-
-        createNature();
-
-        $("sceneLabel").textContent =
-            "🌳 3D Doğa Sahnesi";
-    }
-
-    if (type === "city") {
-
-        createCity();
-
-        $("sceneLabel").textContent =
-            "🌆 3D Şehir Sahnesi";
-    }
-
-    if (type === "sea") {
-
-        createSea();
-
-        $("sceneLabel").textContent =
-            "🌊 3D Deniz Sahnesi";
-    }
-
-    resizeThree();
-}
-
-function resizeThree() {
-
-    const box = $("sceneBox");
-
-    const width = box.clientWidth;
-    const height = Math.max(300,box.clientHeight);
-
-    if (!width) return;
-
-    renderer.setSize(width,height,false);
-
-    camera.aspect = width/height;
-    camera.updateProjectionMatrix();
-}
-
-
-// ==========================================
-// 3D ANİMASYON
-// ==========================================
-
-function animateThree() {
-
-    requestAnimationFrame(animateThree);
-
-    const t = clock.getElapsedTime();
-
-    if (stars) {
-        stars.rotation.y = t*0.015;
-        stars.rotation.x = Math.sin(t*0.1)*0.02;
-    }
-
-    if (planet) {
-        planet.rotation.y = t*0.15;
-        planet.rotation.z = 0.08;
-    }
-
-    if (ship) {
-
-        ship.position.y =
-            Math.sin(t*1.5)*0.5;
-
-        ship.rotation.z =
-            Math.sin(t*0.7)*0.12;
-
-        if (currentScene === "space") {
-            ship.position.x =
-                Math.sin(t*0.5)*3;
-        }
-
-        if (currentScene === "sea") {
-            ship.rotation.z =
-                Math.sin(t*1.3)*0.07;
-        }
-    }
-
-    if (water) {
-
-        const positions =
-            water.geometry.attributes.position;
-
-        for (
-            let i=0;
-            i<positions.count;
-            i++
-        ) {
-
-            const x = positions.getX(i);
-            const y = positions.getY(i);
-
-            positions.setZ(
-                i,
-                Math.sin(x*0.3+t*1.4)*0.09+
-                Math.cos(y*0.25+t)*0.08
-            );
-        }
-
-        positions.needsUpdate = true;
-        water.geometry.computeVertexNormals();
-    }
-
-    if (currentScene === "city") {
-
-        camera.position.x =
-            Math.sin(t*0.15)*1.2;
-
-        camera.position.y =
-            5+Math.sin(t*0.3)*0.25;
-    }
-
-    if (currentScene === "nature") {
-
-        camera.position.x =
-            Math.sin(t*0.12)*2;
-    }
-
-    if (currentScene === "space") {
-
-        camera.position.x =
-            Math.sin(t*0.18)*0.8;
-
-        camera.position.y =
-            4+Math.sin(t*0.2)*0.35;
-    }
-
-    camera.lookAt(0,0,0);
-
-    blueLight.position.x =
-        Math.sin(t)*6;
-
-    renderer.render(scene,camera);
-}
-
-window.addEventListener("resize",resizeThree);
-
-
-// ==========================================
-// SAHNE YENİLEME
-// ==========================================
-
-$("updateScene").onclick = () => {
-
-    buildScene($("sceneType").value);
-
-    $("videoNotice").textContent =
-        "Yeni 3D sahne hazır.";
+    renderBoard();
 };
 
-
-// ==========================================
-// 3D VİDEO KAYIT SİSTEMİ
-// ==========================================
-
-let recording = false;
-let mediaRecorder = null;
-let recordedChunks = [];
-let recordingTimer = null;
-let recordStart = 0;
-
-function stopRecording() {
-
-    if (!recording) return;
-
-    recording = false;
-
-    if (recordingTimer) {
-        clearInterval(recordingTimer);
-        recordingTimer = null;
-    }
-
-    if (
-        mediaRecorder &&
-        mediaRecorder.state !== "inactive"
-    ) {
-        mediaRecorder.stop();
-    }
-}
-
-$("stopVideo").onclick = stopRecording;
-
-$("makeVideo").onclick = async () => {
-
-    if (recording) return;
-
-    if (!canvas.captureStream ||
-        typeof MediaRecorder === "undefined") {
-
-        $("videoNotice").textContent =
-            "Tarayıcın video kaydını desteklemiyor. Güncel Chrome veya Edge kullan.";
-
-        return;
-    }
-
-    const duration =
-        Number($("videoDuration").value);
-
-    const prompt =
-        $("videoPrompt").value.trim();
-
-    if (!prompt) {
-
-        $("videoNotice").textContent =
-            "Lütfen önce video açıklaması yaz.";
-
-        return;
-    }
-
-    const types = [
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm"
-    ];
-
-    const mimeType = types.find(type =>
-        MediaRecorder.isTypeSupported(type)
-    );
-
-    if (!mimeType) {
-
-        $("videoNotice").textContent =
-            "Bu tarayıcı uygun video formatını desteklemiyor.";
-
-        return;
-    }
-
-    buildScene($("sceneType").value);
-
-    const stream = canvas.captureStream(30);
-
-    recordedChunks = [];
-
-    try {
-
-        mediaRecorder = new MediaRecorder(stream,{
-            mimeType,
-            videoBitsPerSecond:6000000
-        });
-
-    } catch(e) {
-
-        stream.getTracks().forEach(t=>t.stop());
-
-        $("videoNotice").textContent =
-            "Kayıt başlatılamadı: "+e.message;
-
-        return;
-    }
-
-    mediaRecorder.ondataavailable = e => {
-
-        if (e.data.size > 0) {
-            recordedChunks.push(e.data);
-        }
-    };
-
-    mediaRecorder.onstop = () => {
-
-        stream.getTracks().forEach(t=>t.stop());
-
-        const blob = new Blob(recordedChunks,{
-            type:mimeType
-        });
-
-        const url = URL.createObjectURL(blob);
-
-        const video = document.createElement("video");
-
-        video.src = url;
-        video.controls = true;
-        video.playsInline = true;
-
-        const download = document.createElement("a");
-
-        download.href = url;
-        download.download = "DenizAI-3D-Video.webm";
-        download.textContent = "⬇ 3D Videoyu indir";
-        download.className = "download-link";
-
-        $("videoResult").replaceChildren(
-            video,
-            download
-        );
-
-        $("videoNotice").textContent =
-            "3D videon hazır! İndirebilirsin.";
-
-        $("makeVideo").disabled = false;
-        $("stopVideo").disabled = true;
-        $("videoProgress").style.display = "none";
-
-        mediaRecorder = null;
-    };
-
-    try {
-
-        mediaRecorder.start(1000);
-
-        recording = true;
-        recordStart = Date.now();
-
-        $("makeVideo").disabled = true;
-        $("stopVideo").disabled = false;
-
-        $("videoResult").innerHTML = "";
-
-        $("videoProgress").style.display = "block";
-        $("videoProgress").value = 0;
-
-        $("videoNotice").textContent =
-            "3D sahne kaydediliyor. Bu sırada sekmeyi kapatma.";
-
-        recordingTimer = setInterval(() => {
-
-            const elapsed =
-                (Date.now()-recordStart)/1000;
-
-            const progress =
-                Math.min(100,elapsed/duration*100);
-
-            $("videoProgress").value = progress;
-
-            $("videoNotice").textContent =
-                "3D video hazırlanıyor: "+
-                Math.floor(progress)+"%";
-
-            if (elapsed >= duration) {
-                stopRecording();
-            }
-
-        },100);
-
-    } catch(e) {
-
-        recording = false;
-
-        stream.getTracks().forEach(t=>t.stop());
-
-        $("makeVideo").disabled = false;
-        $("stopVideo").disabled = true;
-
-        $("videoNotice").textContent =
-            "Kayıt hatası: "+e.message;
-    }
+$("gameMode").onchange = () => {
+    $("computerSettings").style.display =
+        $("gameMode").value === "computer" ? "block" : "none";
+
+    newChessGame();
 };
 
+$("humanColor").onchange = newChessGame;
+$("difficulty").onchange = () => {};
 
-// ==========================================
-// SUNUCU DURUMU
-// ==========================================
+newChessGame();
+
+/* -------------------------
+   SUNUCU DURUMU
+------------------------- */
 
 async function checkServer() {
-
     try {
-
-        const r = await fetch("/health");
-        const d = await r.json();
-
-        $("serverStatus").textContent =
-            d.api_key_configured
-            ? "● Sunucu bağlı"
-            : "● API anahtarı eksik";
-
-        $("serverStatus").style.color =
-            d.api_key_configured
-            ? "#86efac"
-            : "#fca5a5";
-
-    } catch {
+        const response = await fetch("/health");
+        const data = await response.json();
 
         $("serverStatus").textContent =
-            "● Sunucuya bağlanılamadı";
+            data.api_key_configured === false
+            ? "API anahtarı ayarlanmamış"
+            : "● Sunucu bağlı";
 
         $("serverStatus").style.color =
-            "#fca5a5";
+            data.api_key_configured === false ? "#fbbf24" : "#4ade80";
+
+    } catch(error) {
+        $("serverStatus").textContent = "● Sunucuya bağlanılamadı";
+        $("serverStatus").style.color = "#fb7185";
     }
 }
 
-
-// ==========================================
-// BAŞLANGIÇ
-// ==========================================
-
-if (chats.length) {
-
-    currentId = chats[0].id;
-
-    renderHistory();
-    renderChat();
-
-} else {
-
-    newChat();
-}
-
-buildScene("space");
-animateThree();
 checkServer();
 
-</script>
+if(chats.length) {
+    currentChat = chats[0];
+} else {
+    createChat();
+}
 
+renderHistory();
+renderChat();
+
+</script>
 </body>
 </html>
