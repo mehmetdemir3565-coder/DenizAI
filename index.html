@@ -63,7 +63,7 @@ textarea{width:100%;min-height:110px;resize:vertical;background:#080f1e;border:1
 .sidebar{width:76px;padding:12px 8px}.brand{font-size:0;text-align:center}.brand:first-letter{font-size:25px}.brand small,.side-label,.history-item span,.sidebar-foot,.new .full,.games-button .full{display:none}
 .new,.games-button{text-align:center;padding:12px 4px;font-size:18px}.history-item{justify-content:center;padding:10px 4px}.delete{display:none}
 .topbar{padding:0 14px}.tabs{padding:10px;overflow:auto}.tab{white-space:nowrap}.feature{padding:20px 14px}.msg{max-width:94%}
-.game-page{padding:14px 10px}.game-hud{left:7px;right:7px;top:7px;flex-wrap:wrap;gap:4px}.hud-pill{font-size:12px;padding:6px 8px}.touch-controls{display:flex}
+.game-page{padding:14px 10px}.game-hud{left:7px;right:7px;top:7px}.hud-pill{font-size:12px;padding:6px 8px}.touch-controls{display:flex}
 }
 </style>
 </head>
@@ -120,23 +120,22 @@ textarea{width:100%;min-height:110px;resize:vertical;background:#080f1e;border:1
 
   <section id="gamePanel" class="panel">
     <div class="game-page">
-      <div class="game-heading"><div><h2>🎮 Deniz Koşusu 3D</h2><div class="game-sub">Gün batımında sahil koşusu • Engellerden kaç, altınları topla, rekorunu kır!</div></div>
+      <div class="game-heading"><div><h2>🎮 Deniz Koşusu</h2><div class="game-sub">Sonsuz koşu • Engellerden kaç, altınları topla, rekorunu kır!</div></div>
         <div class="game-controls"><button id="startGame">Oyuna başla</button><button id="pauseGame" class="secondary">Duraklat</button></div>
       </div>
       <div class="game-stage">
         <canvas id="runnerCanvas" width="960" height="540" aria-label="Deniz Koşusu oyunu"></canvas>
-        <div class="game-hud"><div class="hud-pill">⭐ Puan: <span id="score">0</span></div><div class="hud-pill">🪙 Altın: <span id="coins">0</span></div><div class="hud-pill">🏆 Rekor: <span id="best">0</span></div><div class="hud-pill">⚡ Hız: <span id="speed">1.0</span>x</div></div>
+        <div class="game-hud"><div class="hud-pill">⭐ Puan: <span id="score">0</span></div><div class="hud-pill">🪙 Altın: <span id="coins">0</span></div><div class="hud-pill">🏆 Rekor: <span id="best">0</span></div></div>
         <div class="game-overlay" id="gameOverlay">
-          <div class="game-card"><h3 id="overlayTitle">Deniz Koşusu</h3><p id="overlayText">Polisten kaç! Bariyerlerin üstünden zıpla, tabelaların altından kay, kamyonlardan şerit değiştirerek kaç ve altınları topla.</p><button id="overlayStart">Oyuna başla</button></div>
+          <div class="game-card"><h3 id="overlayTitle">Deniz Koşusu</h3><p id="overlayText">Üç şeritte ilerle, engellerden kaç ve altınları topla. Sağ-sol oklarıyla şerit değiştir, yukarı ile zıpla, aşağı ile kay.</p><button id="overlayStart">Oyuna başla</button></div>
         </div>
       </div>
       <div class="touch-controls"><button data-move="left" aria-label="Sola">◀</button><button data-move="jump" aria-label="Zıpla">⬆</button><button data-move="slide" aria-label="Kay">⬇</button><button data-move="right" aria-label="Sağa">▶</button></div>
-      <div class="game-sub">Bilgisayar: ← → şerit değiştir, ↑ zıpla, ↓ kay, P duraklat. Telefon/tablet: ekranda parmağını kaydır veya alttaki düğmeleri kullan.</div>
+      <div class="game-sub">Bilgisayar: ← → şerit değiştir, ↑ zıpla, ↓ kay, P duraklat. Telefon/tablet: alttaki düğmeleri kullan.</div>
     </div>
   </section>
 </main>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let chats = JSON.parse(localStorage.getItem("denizai_chats") || "[]");
@@ -226,418 +225,156 @@ $("makeVideo").onclick=async()=>{
   finally{$("makeVideo").disabled=false}
 };
 
-/* Deniz Koşusu 3D - Three.js ile çalışan sonsuz koşu oyunu */
-(function initRunner(){
-const canvas=$("runnerCanvas");
+/* Deniz Koşusu - özgün, tarayıcıda çalışan sonsuz koşu oyunu */
+const canvas=$("runnerCanvas"),ctx=canvas.getContext("2d");
+const W=canvas.width,H=canvas.height;
+let game={running:false,over:false,paused:false,lane:1,jump:0,slide:0,score:0,coins:0,speed:330,spawn:0,coinSpawn:0,last:0,objects:[],roadOffset:0};
 let best=Number(localStorage.getItem("denizai_runner_best")||0);
 $("best").textContent=best;
-
-function fail(msg){
-  $("overlayTitle").textContent="3D oyun açılamadı";
-  $("overlayText").textContent=msg;
-  $("overlayStart").style.display="none";$("startGame").disabled=true;$("pauseGame").disabled=true;
-}
-if(!window.THREE){fail("3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.");return}
-let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"})}
-catch(e){fail("Tarayıcın veya cihazın WebGL desteklemiyor.");return}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
-renderer.setSize(960,540,false);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-
-const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xe89a78,45,150);
-const camera=new THREE.PerspectiveCamera(60,16/9,.1,500);
-const LANES=[-2.4,0,2.4],FAR=-150,NEAR=14;
-
-/* ---------- Dokular ---------- */
-function tex(w,h,draw,rx=1,ry=1){
-  const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
-  t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
-}
-function noise(g,w,h,n,colors,s=2){for(let i=0;i<n;i++){g.fillStyle=colors[i%colors.length];g.fillRect(Math.random()*w,Math.random()*h,s,s)}}
-const ROAD_TILE=10,ROAD_LEN=200;
-const roadTex=tex(512,512,(g,w,h)=>{
-  g.fillStyle="#3a3d45";g.fillRect(0,0,w,h);noise(g,w,h,9000,["#4a4e57","#2d3037","#555962"]);
-  g.fillStyle="#e8e4d8";g.fillRect(14,0,10,h);g.fillRect(w-24,0,10,h);
-  for(const x of [w/3,2*w/3])g.fillRect(x-4,40,8,230);
-},1,ROAD_LEN/ROAD_TILE);
-const walkTex=tex(256,256,(g,w,h)=>{
-  for(let i=0;i<8;i++){g.fillStyle=["#9b6b45","#8a5d3b","#a5744d"][i%3];g.fillRect(0,i*32,w,32);g.fillStyle="#5b3b25";g.fillRect(0,i*32,w,3)}
-  noise(g,w,h,900,["#7a5133","#b58359"]);
-},1,ROAD_LEN/4);
-const waterTex=tex(256,256,(g,w,h)=>{
-  g.fillStyle="#17607e";g.fillRect(0,0,w,h);
-  for(let i=0;i<260;i++){g.strokeStyle=["#2b83a0","#104c68","#6fb7c4","#f2b58a"][i%4];g.globalAlpha=.55;g.lineWidth=2;
-    const x=Math.random()*w,y=Math.random()*h,l=8+Math.random()*26;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y-4,x+l,y);g.stroke()}
-},14,28);
-
-/* ---------- Gökyüzü ve ışık ---------- */
-const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.ShaderMaterial({
-  side:THREE.BackSide,depthWrite:false,fog:false,
-  vertexShader:"varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader:`varying vec3 p;void main(){vec3 d=normalize(p);float h=max(d.y,0.);
-    vec3 c=mix(vec3(.91,.60,.47),vec3(.45,.40,.62),smoothstep(0.,.18,h));c=mix(c,vec3(.07,.15,.34),smoothstep(.18,.65,h));
-    float s=max(dot(d,normalize(vec3(-.35,.12,-1.))),0.);
-    c+=vec3(1.,.75,.4)*pow(s,900.)*1.5+vec3(1.,.5,.25)*pow(s,18.)*.45;gl_FragColor=vec4(c,1.);}`
-}));
-scene.add(sky);
-scene.add(new THREE.HemisphereLight(0xbcd4ff,0x6b4a3a,.75));
-const sun=new THREE.DirectionalLight(0xffd0a0,1.35);
-sun.position.set(-14,20,8);sun.target.position.set(0,0,-12);
-sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-22,right:22,top:30,bottom:-30,near:1,far:80});
-sun.shadow.bias=-.0008;
-scene.add(sun,sun.target);
-
-/* ---------- Ortak yardımcılar ---------- */
-const std=(color,o={})=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:.75,metalness:.05},o));
-const boxG=new THREE.BoxGeometry(1,1,1),sphG=new THREE.SphereGeometry(1,20,16),cylG=new THREE.CylinderGeometry(1,1,1,16);
-function mesh(geo,mat,sx,sy,sz,x=0,y=0,z=0,parent,shadow=true){
-  const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;
-  if(parent)parent.add(m);return m;
-}
-const box=(mat,w,h,d,x,y,z,p,s)=>mesh(boxG,mat,w,h,d,x,y,z,p,s);
-const ball=(mat,rx,ry,rz,x,y,z,p)=>mesh(sphG,mat,rx,ry,rz,x,y,z,p);
-const cyl=(mat,r,h,x,y,z,p)=>mesh(cylG,mat,r,h,r,x,y,z,p);
-function flat(w,l,mat,x,y){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,-ROAD_LEN/2+20);m.receiveShadow=true;scene.add(m);return m;
-}
-
-/* ---------- Yol, iskele, deniz ---------- */
-flat(7.6,ROAD_LEN,std(0xffffff,{map:roadTex,roughness:.85}),0,0);
-const walkMat=std(0xffffff,{map:walkTex});
-flat(2.6,ROAD_LEN,walkMat,-5.1,.02);flat(2.6,ROAD_LEN,walkMat,5.1,.02);
-flat(200,ROAD_LEN,std(0xffffff,{map:waterTex,roughness:.25,metalness:.35}),-106.4,-.9);
-flat(60,ROAD_LEN,std(0x4f6b45,{roughness:1}),36.4,-.02);
-const curb=std(0xd9d4c7);
-for(const x of [-3.9,3.9])box(curb,.22,.18,ROAD_LEN,x,.08,-ROAD_LEN/2+20,scene,false);
-box(std(0x4b3426),.3,1.2,ROAD_LEN,-6.45,-.55,-ROAD_LEN/2+20,scene,false);
-
-/* ---------- Çevre ---------- */
-const scenery=[];
-function addScenery(o,z,span=168){o.position.z=z;o.userData.span=span;scene.add(o);scenery.push(o)}
-const wood=std(0x6b4a33),metal=std(0x39434f,{metalness:.7,roughness:.35});
-const glow=new THREE.MeshBasicMaterial({color:0xffe2a0});
-// Korkuluk ve sokak lambaları
-for(let i=0;i<56;i++){const g=new THREE.Group();cyl(wood,.09,1,-6.3,.5,0,g);box(wood,.12,.1,3,-6.3,.95,0,g);box(wood,.08,.08,3,-6.3,.55,0,g);addScenery(g,NEAR-i*3)}
-for(let i=0;i<10;i++){
-  const side=i%2?1:-1,g=new THREE.Group();
-  cyl(metal,.09,4.6,side*4.5,2.3,0,g);box(metal,1,.09,.09,side*4.05,4.55,0,g);
-  ball(glow,.2,.14,.2,side*3.6,4.45,0,g);addScenery(g,4-i*16.8);
-}
-// Palmiyeler
-const trunk=std(0x8b6844,{roughness:1}),leaf=std(0x2f8a4c,{side:THREE.DoubleSide,roughness:.9});
-const leafGeo=new THREE.ConeGeometry(.45,2.6,4);leafGeo.translate(0,1.3,0);
-function palm(){
-  const g=new THREE.Group();let x=0;
-  for(let i=0;i<7;i++){x+=i*.035;cyl(trunk,.2-i*.014,.72,x,.36+i*.68,0,g).rotation.z=-i*.035}
-  for(let i=0;i<8;i++){const p=new THREE.Group();p.position.set(x,4.8,0);p.rotation.y=i*Math.PI/4;
-    const l=mesh(leafGeo,leaf,1,1,.16,0,0,0,p);l.rotation.z=-1.75-(i%2)*.25;g.add(p)}
-  return g;
-}
-for(let i=0;i<14;i++){const g=palm();g.position.x=6.9+Math.random()*1.2;g.rotation.y=Math.random()*6;addScenery(g,NEAR-i*12)}
-// Işıklı binalar
-const facades=["#d9896c","#7d8fb3","#e2c48f","#6f9e99","#a77ba6"].map(col=>tex(128,256,(g,w,h)=>{
-  g.fillStyle=col;g.fillRect(0,0,w,h);
-  for(let y=14;y<h-20;y+=30)for(let x=12;x<w-20;x+=30){g.fillStyle="#2a3448";g.fillRect(x-2,y-2,20,22);g.fillStyle=Math.random()<.4?"#ffd98a":"#56708f";g.fillRect(x,y,16,18)}
-}));
-const roof=std(0x4a3540);
-for(let i=0;i<22;i++){
-  const g=new THREE.Group(),h=6+Math.random()*11,w=4+Math.random()*3,m=std(0xffffff,{map:facades[i%5]});
-  const x=11.5+w/2+Math.random()*3;box(m,w,h,6,x,h/2,0,g,false);box(roof,w+.4,.4,6.4,x,h+.2,0,g,false);
-  addScenery(g,NEAR-i*7.6);
-}
-// Yelkenliler
-const white=std(0xf4f1ea),hull=std(0xb8433f);
-const sailGeo=new THREE.ConeGeometry(1.4,4,3);
-for(let i=0;i<6;i++){
-  const g=new THREE.Group(),x=-16-Math.random()*30;
-  box(hull,1.2,.6,3.4,x,-.6,0,g,false);cyl(metal,.06,4.4,x,1.6,0,g);mesh(sailGeo,white,.08,1,1,x,1.9,.3,g,false);
-  addScenery(g,-i*28);
-}
-// Uzak adalar (sabit)
-const isle=std(0x3b3552,{roughness:1});
-for(const [x,z,rx,ry] of [[-75,-135,30,11],[-38,-150,18,7],[45,-155,45,16]])ball(isle,rx,ry,12,x,-1,z,scene).castShadow=false;
-
-/* ---------- Karakter ---------- */
-const sole=std(0xef4444),pack=std(0xf59e0b);
-function limb(mat,r,len,parent,x,y){
-  const p=new THREE.Group();p.position.set(x,y,0);parent.add(p);
-  cyl(mat,r,len,0,-len/2,0,p);ball(mat,r,r,r,0,0,0,p);ball(mat,r,r,r,0,-len,0,p);return p;
-}
-function makeRunner(o){
-  const skin=std(o.skin),shirt=std(o.shirt),pants=std(o.pants),shoe=std(o.shoe),hair=std(0x0f0b09,{roughness:1}),cap=std(o.cap);
-  const root=new THREE.Group(),body=new THREE.Group(),hips=new THREE.Group();
-  scene.add(root);root.add(body);body.add(hips);hips.position.y=1.02;
-  ball(pants,.27,.19,.18,0,0,0,hips);
-  const torso=new THREE.Group();hips.add(torso);
-  mesh(new THREE.CylinderGeometry(.34,.24,.72,18),shirt,1,1,.68,0,.4,0,torso);
-  ball(shirt,.34,.16,.23,0,.75,0,torso);
-  cyl(skin,.09,.16,0,.9,0,torso);
-  ball(skin,.21,.25,.22,0,1.14,0,torso);ball(hair,.225,.19,.235,0,1.23,.03,torso);
-  ball(cap,.23,.11,.23,0,1.32,0,torso);box(cap,.26,.04,.2,0,1.29,-.26,torso);
-  const arms=[],legs=[];
-  for(const s of [-1,1]){
-    const up=limb(shirt,.095,.38,torso,s*.4,.72),low=limb(skin,.075,.36,up,0,-.38);
-    ball(skin,.085,.095,.085,0,-.42,0,low);arms.push({up,low});
-    const th=limb(pants,.13,.48,hips,s*.15,0),sh=limb(pants,.1,.45,th,0,-.48);
-    box(shoe,.2,.14,.38,0,-.47,-.08,sh);box(o.police?shoe:sole,.21,.05,.4,0,-.54,-.08,sh);legs.push({th,sh});
-  }
-  return {root,body,hips,torso,arms,legs};
-}
-const hero=makeRunner({skin:0x120c09,shirt:0x14b8a6,pants:0x1e2f55,shoe:0xf5f5f5,cap:0xef4444});
-box(pack,.4,.48,.2,0,.46,.28,hero.torso);box(sole,.3,.1,.04,0,.34,.39,hero.torso);
-const cop=makeRunner({skin:0xd9a47c,shirt:0x1d3a8a,pants:0x111c3d,shoe:0x0b0b0f,cap:0x14224f,police:true});
-const badge=std(0xffd24a,{metalness:.8,roughness:.3});
-box(badge,.1,.07,.03,0,1.34,-.225,cop.torso);box(tyreBlack(),.56,.09,.39,0,.06,0,cop.torso);
-const label=new THREE.Mesh(new THREE.PlaneGeometry(.48,.17),new THREE.MeshBasicMaterial({map:tex(256,90,(c,w,h)=>{c.fillStyle="#f8fafc";c.fillRect(0,0,w,h);c.fillStyle="#14224f";c.font="bold 64px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText("POLİS",w/2,h/2+4)})}));
-label.position.set(0,.55,.25);cop.torso.add(label);
-function tyreBlack(){return std(0x0b0b0f)}
-const red=new THREE.MeshBasicMaterial({color:0xff2222}),blue=new THREE.MeshBasicMaterial({color:0x2266ff});
-const sirens=[-1,1].map(s=>ball(red,.07,.07,.07,s*.3,.9,0,cop.torso));
-const COP_Z=2.7,police={x:1.1,z:COP_Z,side:1,jump:0,slide:0};
-function resetPolice(){Object.assign(police,{x:1.1,z:COP_Z,side:1,jump:0,slide:0})}
-
-/* ---------- Engeller ve altınlar ---------- */
-const stripes=tex(128,32,(g,w,h)=>{g.fillStyle="#f8fafc";g.fillRect(0,0,w,h);g.fillStyle="#dc2626";for(let x=-32;x<w;x+=32){g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+48,0);g.lineTo(x+32,0);g.fill()}});
-const barMat=std(0xffffff,{map:stripes}),lamp=new THREE.MeshBasicMaterial({color:0xffb020});
-const sign=std(0xffffff,{map:tex(256,128,(g,w,h)=>{g.fillStyle="#7c3aed";g.fillRect(0,0,w,h);g.strokeStyle="#fde68a";g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);g.fillStyle="#fff";g.font="bold 54px Arial";g.textAlign="center";g.fillText("▼ KAY ▼",w/2,84)})});
-const tyre=std(0x14161a,{roughness:.9}),glass=std(0x17324d,{metalness:.6,roughness:.15});
-const cargo=[0x2563eb,0xb91c1c,0x15803d].map(c=>std(c,{metalness:.3,roughness:.5}));
-const makers={
-  barrier(){const g=new THREE.Group();box(barMat,2,.32,.18,0,.82,0,g);box(barMat,2,.24,.18,0,.43,0,g);
-    for(const x of [-.85,.85]){box(metal,.12,1,.14,x,.5,0,g);box(metal,.16,.08,.6,x,.04,0,g);ball(lamp,.1,.1,.1,x,1.07,0,g)}
-    return g},
-  arch(){const g=new THREE.Group();for(const x of [-1.08,1.08])cyl(metal,.09,2.8,x,1.4,0,g);box(sign,2.1,1.2,.2,0,1.95,0,g);return g},
-  truck(){const g=new THREE.Group(),m=cargo[Math.floor(Math.random()*3)];
-    box(m,2,2.1,3.6,0,1.55,-.6,g);for(let z=-2.1;z<1;z+=.5)for(const x of [-1.02,1.02])box(m,.06,2,.12,x,1.55,z,g);
-    box(metal,.05,1.9,.04,0,1.55,1.22,g);box(white,1.9,1.5,1.2,0,1.25,-3,g);box(glass,1.7,.6,.05,0,1.6,-3.62,g);
-    box(metal,2,.2,5,0,.45,-1.2,g);
-    for(const x of [-.95,.95]){for(const z of [.6,-.3,-3]){cyl(tyre,.4,.3,x,.4,z,g).rotation.z=Math.PI/2}ball(glow,.12,.1,.04,x*.75,.6,1.32,g).material=lamp}
-    return g}
-};
-// ön/arka uzanım: [oyuncuya yakın uç, uzak uç]
-const DEPTH={barrier:[.15,.15],arch:[.15,.15],truck:[1.3,3.6]};
-const coinGeo=new THREE.CylinderGeometry(.34,.34,.08,28);coinGeo.rotateX(Math.PI/2);
-const gold=std(0xffcc22,{metalness:.85,roughness:.22,emissive:0x7a5200,emissiveIntensity:.55});
-const rimGeo=new THREE.TorusGeometry(.34,.05,8,28);
-function makeCoin(){const g=new THREE.Group();mesh(coinGeo,gold,1,1,1,0,0,0,g);mesh(rimGeo,gold,1,1,1,0,0,0,g);box(gold,.09,.34,.14,0,0,0,g);return g}
-
-/* ---------- Toz parçacıkları ---------- */
-const puffs=[],puffGeo=new THREE.SphereGeometry(1,8,6);
-function burst(x,y,color,n){
-  for(let i=0;i<n;i++){
-    const m=new THREE.Mesh(puffGeo,new THREE.MeshBasicMaterial({color,transparent:true}));
-    m.position.set(x,y,0);m.scale.setScalar(.05+Math.random()*.08);
-    m.userData={v:new THREE.Vector3((Math.random()-.5)*4,Math.random()*3,(Math.random()-.3)*3),life:.45};
-    scene.add(m);puffs.push(m);
-  }
-}
-
-/* ---------- Oyun durumu ---------- */
-const JUMP_TIME=.75,JUMP_H=2.1,SLIDE_TIME=.65;
-let game,objects=[];
-function newState(){
-  objects.forEach(o=>scene.remove(o.mesh));objects=[];
-  return {running:false,paused:false,lane:1,x:0,y:0,jump:0,slide:0,score:0,coins:0,speed:15,dist:0,nextRow:28,stride:0,shake:0,crash:0};
-}
-game=newState();
-function add(type,lane,z,y=0){
-  const m=type==="coin"?makeCoin():makers[type]();m.position.set(LANES[lane],y,z);scene.add(m);
-  objects.push({type,lane,mesh:m});
-}
-// Her sırada en az bir şerit mutlaka boş kalır
-function spawnRow(z){
-  const lanes=[0,1,2].sort(()=>Math.random()-.5);
-  const n=game.score>60&&Math.random()<.45?2:1;
-  let firstType;
-  for(let i=0;i<n;i++){
-    const r=Math.random(),type=r<.4?"barrier":r<.7?"arch":"truck";
-    if(i===0)firstType=type;
-    add(type,lanes[i],z);
-  }
-  if(Math.random()<.75){
-    if(firstType==="barrier"&&Math.random()<.6){ // engelin üstünden yay şeklinde altın
-      for(let i=-2;i<=2;i++)add("coin",lanes[0],z+i*1.6,2.4-i*i*.32);
-    }else for(let i=0;i<5;i++)add("coin",lanes[2],z+3-i*1.6,.9);
-  }
-}
-function setHud(){$("speed").textContent=(game.speed/15).toFixed(1);$("score").textContent=Math.floor(game.score);$("coins").textContent=game.coins}
 function resetGame(){
-  game=newState();game.running=true;resetPolice();setHud();
-  $("gameOverlay").style.display="none";$("pauseGame").textContent="Duraklat";
-  $("startGame").blur();$("overlayStart").blur();
+  game={running:true,over:false,paused:false,lane:1,jump:0,slide:0,score:0,coins:0,speed:330,spawn:.8,coinSpawn:1,last:0,objects:[],roadOffset:0};
+  $("score").textContent="0";$("coins").textContent="0";$("gameOverlay").style.display="none";
+  $("pauseGame").textContent="Duraklat";requestAnimationFrame(gameLoop);
+}
+function laneX(lane,depth=1){
+  const horizon=H*.25,base=H*.92,p=horizon+(base-horizon)*depth;
+  const roadWidth=140+(W*.82-140)*depth;
+  const left=W/2-roadWidth/2;
+  return left+roadWidth*(lane+.5)/3;
+}
+function drawScene(){
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#12365a");sky.addColorStop(.48,"#4b8b9a");sky.addColorStop(.49,"#253d4b");sky.addColorStop(1,"#0a1724");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Uzak şehir silüeti
+  ctx.fillStyle="#14283b";
+  for(let i=0;i<18;i++){const bw=30+(i*17%35),bh=45+(i*31%95),x=i*58-20;ctx.fillRect(x,H*.25-bh,bw,bh)}
+  // Yol perspektifi
+  const roadTop=H*.25,roadBottom=H*1.05,topW=140,bottomW=W*.84;
+  ctx.fillStyle="#303b4b";ctx.beginPath();ctx.moveTo(W/2-topW/2,roadTop);ctx.lineTo(W/2+topW/2,roadTop);ctx.lineTo(W/2+bottomW/2,roadBottom);ctx.lineTo(W/2-bottomW/2,roadBottom);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#b4c6d6";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(W/2-topW/2,roadTop);ctx.lineTo(W/2-bottomW/2,roadBottom);ctx.moveTo(W/2+topW/2,roadTop);ctx.lineTo(W/2+bottomW/2,roadBottom);ctx.stroke();
+  // Şerit çizgileri kayan kesikli çizgiler
+  ctx.strokeStyle="#d4e1e8";ctx.lineWidth=3;
+  for(let lane=1;lane<=2;lane++){
+    for(let i=0;i<9;i++){
+      const z=((i/9+game.roadOffset)%1),y=roadTop+(roadBottom-roadTop)*z;
+      const width=2+z*3,x=W/2+(lane-1)*((topW+(bottomW-topW)*z)/3);
+      ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+12+z*20);ctx.stroke();
+    }
+  }
+  // Yol kenarı ışıkları
+  for(let i=0;i<10;i++){const z=((i/10+game.roadOffset*.7)%1),y=roadTop+(roadBottom-roadTop)*z,spread=topW/2+(bottomW/2-topW/2)*z;ctx.fillStyle="#ffd166";ctx.fillRect(W/2-spread-12-z*8,y,5+z*5,10+z*8);ctx.fillRect(W/2+spread+7,y,5+z*5,10+z*8)}
+}
+function drawObject(o){
+  const z=o.z,depth=Math.max(.05,Math.min(1,z)),x=laneX(o.lane,depth),y=H*.25+(H*.72)*depth;
+  const scale=.25+depth*1.05;
+  if(o.type==="coin"){
+    ctx.fillStyle="#ffd447";ctx.beginPath();ctx.ellipse(x,y-25*scale,10*scale,14*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#fff2a8";ctx.lineWidth=3*scale;ctx.stroke();
+    ctx.fillStyle="#a86b00";ctx.font=`bold ${14*scale}px Arial`;ctx.textAlign="center";ctx.fillText("$",x,y-20*scale);
+  }else if(o.type==="barrier"){
+    ctx.fillStyle="#f97316";ctx.fillRect(x-24*scale,y-48*scale,48*scale,48*scale);
+    ctx.fillStyle="#ffe0a8";ctx.fillRect(x-24*scale,y-35*scale,48*scale,8*scale);
+    ctx.fillStyle="#7c2d12";ctx.fillRect(x-30*scale,y-5*scale,60*scale,7*scale);
+  }else if(o.type==="arch"){
+    ctx.fillStyle="#e879f9";ctx.fillRect(x-28*scale,y-70*scale,9*scale,70*scale);ctx.fillRect(x+19*scale,y-70*scale,9*scale,70*scale);ctx.fillRect(x-28*scale,y-70*scale,56*scale,12*scale);
+    ctx.fillStyle="#fce7f3";ctx.fillRect(x-18*scale,y-65*scale,36*scale,5*scale);
+  }
+}
+function drawPlayer(){
+  const x=laneX(game.lane,1),ground=H*.84;
+  const jumpHeight=game.jump>0?Math.sin((1-game.jump/.75)*Math.PI)*115:0;
+  const sliding=game.slide>0;
+  ctx.save();ctx.translate(x,ground-jumpHeight);
+  // gölge
+  ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(0,5,34,10,0,0,Math.PI*2);ctx.fill();
+  if(sliding){
+    ctx.fillStyle="#22c55e";ctx.fillRect(-34,-38,68,27);
+    ctx.fillStyle="#f2c49b";ctx.beginPath();ctx.arc(30,-31,14,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#17324a";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-20,-12);ctx.lineTo(-43,0);ctx.moveTo(5,-12);ctx.lineTo(35,0);ctx.stroke();
+  }else{
+    // bacaklar
+    ctx.strokeStyle="#17324a";ctx.lineWidth=12;ctx.lineCap="round";
+    const run=Math.sin(performance.now()/85)*12;
+    ctx.beginPath();ctx.moveTo(-10,-28);ctx.lineTo(-13+run,-3);ctx.moveTo(10,-28);ctx.lineTo(13-run,-3);ctx.stroke();
+    // gövde ve kafa
+    ctx.fillStyle="#22c55e";ctx.fillRect(-21,-76,42,50);
+    ctx.fillStyle="#f2c49b";ctx.beginPath();ctx.arc(0,-91,19,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#172554";ctx.fillRect(-18,-100,36,8);
+    ctx.fillStyle="#102033";ctx.beginPath();ctx.arc(-6,-93,2.5,0,Math.PI*2);ctx.arc(7,-93,2.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#f2c49b";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-19,-65);ctx.lineTo(-33,-42+run*.3);ctx.moveTo(19,-65);ctx.lineTo(33,-42-run*.3);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawGame(){
+  drawScene();
+  [...game.objects].sort((a,b)=>a.z-b.z).forEach(drawObject);
+  drawPlayer();
+}
+function spawnObstacle(){
+  const lane=Math.floor(Math.random()*3),type=Math.random()<.55?"barrier":"arch";
+  game.objects.push({type,lane,z:.02});
+}
+function spawnCoins(){
+  const lane=Math.floor(Math.random()*3);
+  for(let i=0;i<5;i++)game.objects.push({type:"coin",lane,z:.02-i*.075});
 }
 function endGame(){
-  game.running=false;game.crash=.6;game.shake=.5;
-  burst(game.x,1,0xff9a4a,24);
+  game.running=false;game.over=true;
   const finalScore=Math.floor(game.score)+game.coins*10;
   if(finalScore>best){best=finalScore;localStorage.setItem("denizai_runner_best",best);$("best").textContent=best}
-  const state=game;
-  setTimeout(()=>{
-    if(game!==state)return;
-    $("overlayTitle").textContent="Polis seni yakaladı!";
-    $("overlayText").textContent=`Puanın: ${finalScore} • Topladığın altın: ${state.coins}. Tekrar deneyip rekorunu geliştirebilirsin!`;
-    $("overlayStart").textContent="Tekrar oyna";$("gameOverlay").style.display="flex";
-  },1200);
+  $("overlayTitle").textContent="Oyun bitti!";
+  $("overlayText").textContent=`Puanın: ${finalScore} • Topladığın altın: ${game.coins}. Tekrar deneyip rekorunu geliştirebilirsin!`;
+  $("overlayStart").textContent="Tekrar oyna";$("gameOverlay").style.display="flex";
+}
+function gameLoop(ts){
+  if(!game.running||game.paused)return;
+  const dt=Math.min((ts-game.last)/1000||0,.035);game.last=ts;
+  game.score+=dt*8;game.speed=Math.min(650,game.speed+dt*4);game.roadOffset=(game.roadOffset+dt*game.speed/500)%1;
+  game.spawn-=dt;game.coinSpawn-=dt;
+  if(game.spawn<=0){spawnObstacle();game.spawn=Math.max(.55,1.25-(game.speed-330)/600)+Math.random()*.35}
+  if(game.coinSpawn<=0){spawnCoins();game.coinSpawn=2.4+Math.random()*1.5}
+  if(game.jump>0)game.jump=Math.max(0,game.jump-dt);
+  if(game.slide>0)game.slide=Math.max(0,game.slide-dt);
+  for(const o of game.objects)o.z+=dt*game.speed/520;
+  for(const o of game.objects){
+    if(o.hit||o.z<.84||o.z>1.03||o.lane!==game.lane)continue;
+    if(o.type==="coin"){o.hit=true;game.coins++;$("coins").textContent=game.coins}
+    else if(o.type==="barrier"&&game.jump<=0)endGame();
+    else if(o.type==="arch"&&game.slide<=0)endGame();
+    else if(o.type!=="coin")o.hit=true;
+  }
+  game.objects=game.objects.filter(o=>o.z<1.12&&!o.hit);
+  $("score").textContent=Math.floor(game.score);
+  drawGame();
+  if(game.running)requestAnimationFrame(gameLoop);
 }
 function movePlayer(action){
   if(!game.running||game.paused)return;
   if(action==="left")game.lane=Math.max(0,game.lane-1);
   if(action==="right")game.lane=Math.min(2,game.lane+1);
-  if(action==="jump"&&game.jump<=0){game.slide=0;game.jump=JUMP_TIME}
-  if(action==="slide"){if(game.jump>0){game.jump=0;burst(game.x,.1,0xd9c3a5,8)}game.slide=SLIDE_TIME}
+  if(action==="jump"&&game.jump<=0&&game.slide<=0)game.jump=.75;
+  if(action==="slide"&&game.slide<=0&&game.jump<=0)game.slide=.65;
 }
 function pauseGame(){
   if(!game.running)return;
   game.paused=!game.paused;$("pauseGame").textContent=game.paused?"Devam et":"Duraklat";
+  if(!game.paused){game.last=0;requestAnimationFrame(gameLoop)}
 }
-
-/* ---------- Güncelleme ---------- */
-function scrollWorld(dz){
-  roadTex.offset.y=(roadTex.offset.y+dz/ROAD_TILE)%1;
-  walkTex.offset.y=(walkTex.offset.y+dz/4)%1;
-  for(const s of scenery){s.position.z+=dz;if(s.position.z>NEAR+6)s.position.z-=s.userData.span}
-}
-function update(dt){
-  game.speed=Math.min(40,game.speed+dt*.5);
-  const dz=game.speed*dt;
-  game.score+=dt*8;game.dist+=dz;game.stride+=dt*(8+game.speed*.22);
-  scrollWorld(dz);
-  game.x+=(LANES[game.lane]-game.x)*Math.min(1,dt*14);
-  if(game.jump>0){game.jump=Math.max(0,game.jump-dt);if(!game.jump)burst(game.x,.1,0xd9c3a5,8)}
-  game.slide=Math.max(0,game.slide-dt);
-  game.y=game.jump>0?Math.sin((1-game.jump/JUMP_TIME)*Math.PI)*JUMP_H:0;
-  if(game.slide>0&&Math.random()<.5)burst(game.x,.08,0xd9c3a5,1);
-  if(game.dist>=game.nextRow){spawnRow(-95);game.nextRow=game.dist+Math.max(15,game.speed*(.9+Math.random()*.45))}
-  for(const o of objects){
-    const m=o.mesh,prev=m.position.z;m.position.z+=dz;
-    const z=m.position.z,dx=Math.abs(m.position.x-game.x);
-    if(o.type==="coin"){
-      if(!o.hit&&z>-.6&&prev<.6&&dx<1&&Math.abs(m.position.y-(game.y+(game.slide>0?.5:1)))<1){
-        o.hit=true;game.coins++;burst(game.x,m.position.y,0xffd447,6);
-      }
-    }else if(dx<1.15){
-      const [front,back]=DEPTH[o.type];
-      if(z+front>-.3&&prev-back<.3){
-        if(o.type==="truck"||(o.type==="barrier"&&game.y<.75)||(o.type==="arch"&&(game.slide<=0||game.y>.3))){endGame();break}
-      }
-    }
-  }
-  objects=objects.filter(o=>{const keep=!o.hit&&o.mesh.position.z<NEAR;if(!keep)scene.remove(o.mesh);return keep});
-  setHud();
-}
-function pose(r,c,a,running,jumping,sliding){
-  r.torso.rotation.set(0,0,0);
-  if(sliding){
-    r.hips.position.y=.38;r.torso.rotation.x=1.15;
-    r.legs.forEach((l,i)=>{l.th.rotation.x=i?1.5:1.15;l.sh.rotation.x=i?-.05:-.9});
-    r.arms.forEach((m,i)=>{m.up.rotation.set(-.5,0,i?.5:-.5);m.low.rotation.x=.6});
-  }else if(jumping){
-    r.hips.position.y=1.02;r.torso.rotation.x=-.18;
-    r.legs.forEach((l,i)=>{l.th.rotation.x=i?1.25:.5;l.sh.rotation.x=i?-1.7:-1.2});
-    r.arms.forEach((m,i)=>{m.up.rotation.set(i?-.6:2.3,0,i?.25:-.25);m.low.rotation.x=.9});
-  }else{
-    r.hips.position.y=1.02+Math.abs(Math.cos(c))*.09*a;r.torso.rotation.x=running?-.2:0;
-    r.torso.rotation.y=Math.sin(c)*.14*a;
-    r.legs.forEach((l,i)=>{const p=c+i*Math.PI;l.th.rotation.x=Math.sin(p)*.95*a;l.sh.rotation.x=-(.15+Math.max(0,Math.cos(p))*1.5)*a});
-    r.arms.forEach((m,i)=>{const p=c+i*Math.PI;m.up.rotation.set(-Math.sin(p)*.9*a,0,i?.12:-.12);m.low.rotation.x=running?1.3:.15});
-  }
-}
-function animatePlayer(t,dt){
-  const r=hero,running=game.running;
-  r.root.position.set(game.x,game.y,0);
-  r.root.rotation.y=(game.x-LANES[game.lane])*.18;
-  r.body.rotation.x=0;
-  if(!running&&game.score>0){ // çarpınca geriye düş
-    game.crash=Math.max(0,game.crash-dt);
-    r.body.rotation.x=(1-game.crash/.6)*1.35;return;
-  }
-  pose(r,running?game.stride:t*2.2,running?1:.06,running,running&&game.jump>0,running&&game.slide>0);
-}
-// Polis: oyuncuyu takip eder, kendi önündeki engellerden atlar veya kayar
-function animatePolice(t,dt){
-  const running=game.running,caught=!running&&game.score>0;
-  if(game.lane===0)police.side=1;else if(game.lane===2)police.side=-1;
-  let tx=game.x+police.side*1.1;
-  if(running){
-    police.jump=Math.max(0,police.jump-dt);police.slide=Math.max(0,police.slide-dt);
-    for(const o of objects){
-      if(o.type==="coin")continue;
-      const z=o.mesh.position.z,ox=o.mesh.position.x;
-      if(o.type==="truck"){if(z>-3&&z<COP_Z+5&&Math.abs(ox-tx)<1.3)tx=game.x}
-      else if(Math.abs(ox-police.x)<1.15&&z<COP_Z){
-        const eta=(COP_Z-z)/game.speed;
-        if(o.type==="barrier"&&eta<.3&&!police.jump)police.jump=JUMP_TIME;
-        if(o.type==="arch"&&eta<.2){police.jump=0;police.slide=.4}
-      }
-    }
-  }
-  if(caught)tx=game.x+police.side*.75;
-  police.x+=(tx-police.x)*Math.min(1,dt*(caught?4:9));
-  police.z+=((caught?.5:COP_Z)-police.z)*Math.min(1,dt*3.5);
-  const y=police.jump>0?Math.sin((1-police.jump/JUMP_TIME)*Math.PI)*JUMP_H:0;
-  cop.root.position.set(police.x,y,police.z);
-  const arrived=caught&&Math.abs(police.z-.5)<.15;
-  const moving=running||(caught&&!arrived);
-  pose(cop,moving?game.stride+1.3:t*2.2,moving?1:.06,moving,running&&police.jump>0,running&&police.slide>0);
-  if(arrived){cop.arms[0].up.rotation.set(1.5,0,-.1);cop.arms[0].low.rotation.x=.1}
-  const flash=Math.floor(t*6)%2;
-  sirens[0].material=flash?red:blue;sirens[1].material=flash?blue:red;
-}
-
-let last=0;
-function frame(ts){
-  requestAnimationFrame(frame);
-  const dt=Math.min((ts-last)/1000||0,.04);last=ts;
-  if(!$("gamePanel").classList.contains("active")){
-    if(game.running&&!game.paused)pauseGame();
-    return;
-  }
-  if(!game.paused){
-    if(game.running)update(dt);
-    waterTex.offset.y=(waterTex.offset.y+dt*.03)%1;
-    waterTex.offset.x=Math.sin(ts/2500)*.02;
-    for(let i=puffs.length-1;i>=0;i--){
-      const p=puffs[i];p.userData.life-=dt;p.userData.v.y-=dt*7;p.position.addScaledVector(p.userData.v,dt);
-      p.material.opacity=Math.max(0,p.userData.life/.45);
-      if(p.userData.life<=0){scene.remove(p);p.material.dispose();puffs.splice(i,1)}
-    }
-    for(const o of objects)if(o.type==="coin")o.mesh.rotation.y=ts/220;
-    animatePlayer(ts/1000,dt);animatePolice(ts/1000,dt);
-    game.shake=Math.max(0,game.shake-dt);
-  }
-  const k=game.shake*.5;
-  camera.position.set(game.x*.55+(Math.random()-.5)*k,4.1+game.y*.25+(Math.random()-.5)*k,7.6);
-  camera.lookAt(game.x*.35,1.4+game.y*.15,-7);
-  const fov=60+(game.running?(game.speed-15)*.6:0);
-  if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
-  renderer.render(scene,camera);
-}
-requestAnimationFrame(frame);
-
-/* ---------- Kontroller ---------- */
 $("startGame").onclick=resetGame;$("overlayStart").onclick=resetGame;$("pauseGame").onclick=pauseGame;
-const KEYS={arrowleft:"left",a:"left",arrowright:"right",d:"right",arrowup:"jump",w:"jump"," ":"jump",arrowdown:"slide",s:"slide"};
 document.addEventListener("keydown",e=>{
   if(!$("gamePanel").classList.contains("active"))return;
-  const k=e.key.toLowerCase();
-  if(KEYS[k]){e.preventDefault();if(!e.repeat)movePlayer(KEYS[k])}
-  if(k==="p")pauseGame();
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();
+  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")movePlayer("left");
+  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")movePlayer("right");
+  if(e.key==="ArrowUp"||e.key===" ")movePlayer("jump");
+  if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")movePlayer("slide");
+  if(e.key.toLowerCase()==="p")pauseGame();
 });
-document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();movePlayer(b.dataset.move)}));
-let swipe=null;
-canvas.addEventListener("pointerdown",e=>{swipe={x:e.clientX,y:e.clientY}});
-canvas.addEventListener("pointerup",e=>{
-  if(!swipe)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
-  movePlayer(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"slide":"jump"));
+document.querySelectorAll("[data-move]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>{e.preventDefault();movePlayer(b.dataset.move)});
 });
-})();
+function idleGame(){game.running=false;drawGame()}
+idleGame();
 
 async function checkServer(){
   try{const r=await fetch("/health");const d=await r.json();$("serverStatus").textContent=d.api_key_configured?"● Sunucu bağlı":"● API anahtarı eksik";$("serverStatus").style.color=d.api_key_configured?"#86efac":"#fca5a5"}
