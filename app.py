@@ -34,7 +34,7 @@ CHAT_MODEL = os.environ.get(
 # Görsel üretimi varsayılan olarak kapalıdır.
 IMAGE_MODEL = os.environ.get(
     "GEMINI_IMAGE_MODEL",
-    ""
+    "gemini-3.1-flash-image"
 ).strip()
 
 SYSTEM_PROMPT = """
