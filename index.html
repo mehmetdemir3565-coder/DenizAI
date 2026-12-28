@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -43,10 +44,7 @@ input,textarea,select {
     border-radius:9px;
     padding:12px;
 }
-.app {
-    display:flex;
-    min-height:100vh;
-}
+.app {display:flex;min-height:100vh}
 .sidebar {
     width:250px;
     background:var(--panel);
@@ -152,42 +150,97 @@ input,textarea,select {
 }
 .muted {color:var(--muted)}
 .small {font-size:13px}
+
+/* SATRANÇ TASARIMI */
+
 .chess-layout {
     display:flex;
     flex-wrap:wrap;
     gap:25px;
     align-items:flex-start;
 }
+
 .chess-board {
     width:min( min(78vw, 520px), 520px);
     aspect-ratio:1;
     display:grid;
-    grid-template-columns:repeat(8,1fr);
-    border:5px solid #263650;
-    border-radius:5px;
+    grid-template-columns:repeat(8,minmax(0,1fr));
+    grid-template-rows:repeat(8,minmax(0,1fr));
+    border:6px solid #35445c;
+    border-radius:8px;
     overflow:hidden;
+    box-shadow:0 12px 35px #0008;
 }
+
 .square {
     display:flex;
     justify-content:center;
     align-items:center;
-    font-size:clamp(25px,5vw,54px);
+    aspect-ratio:1;
+    min-width:0;
+    min-height:0;
     cursor:pointer;
     user-select:none;
     position:relative;
+    overflow:hidden;
 }
-.light {background:#e8dfc8}
-.dark {background:#78916e}
-.square.selected {background:#f6d365}
+
+.light {background:#f0d9b5}
+.dark {background:#b58863}
+
+.square.selected {
+    background:#f6d365 !important;
+}
+
+.square.lastmove {
+    background:#cdd36a;
+}
+
 .square.possible::after {
     content:"";
-    width:22%;
-    height:22%;
+    width:24%;
+    height:24%;
     border-radius:50%;
-    background:#1b293d88;
+    background:#173c27aa;
     position:absolute;
+    z-index:1;
 }
-.square.lastmove {background:#baca44}
+
+.square.possible.has-piece::after {
+    width:88%;
+    height:88%;
+    background:transparent;
+    border:5px solid #173c27aa;
+}
+
+.piece {
+    position:relative;
+    z-index:2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:100%;
+    height:100%;
+    font-family:"Segoe UI Symbol","DejaVu Sans",Arial,sans-serif;
+    font-size:clamp(25px,5vw,57px);
+    line-height:1;
+    pointer-events:none;
+}
+
+.white-piece {
+    color:#fffdf5;
+    -webkit-text-stroke:1.5px #343434;
+    text-shadow:
+        1px 2px 2px #000,
+        0 0 3px #222;
+}
+
+.black-piece {
+    color:#171717;
+    -webkit-text-stroke:1px #eee5d7;
+    text-shadow:1px 2px 2px #555;
+}
+
 .chess-side {
     flex:1;
     min-width:220px;
@@ -210,14 +263,21 @@ input,textarea,select {
     border-radius:9px;
     background:var(--panel2);
     margin:12px 0;
+    line-height:1.5;
 }
+
 @media(max-width:750px) {
     .sidebar {width:75px;padding:10px}
     .logo {font-size:16px}
-    .side-button {font-size:11px;padding:10px 5px;text-align:center}
+    .side-button {
+        font-size:11px;
+        padding:10px 5px;
+        text-align:center;
+    }
     .history {display:none}
     .main {padding:12px}
     .chat {height:55vh}
+    .chess-board {width:min(88vw,520px)}
 }
 </style>
 </head>
@@ -245,11 +305,9 @@ input,textarea,select {
     <span id="serverStatus" class="muted small">Sunucu kontrol ediliyor...</span>
 </div>
 
-<!-- SOHBET -->
 <section id="chatPanel" class="panel active">
     <div class="card">
         <div id="chat" class="chat"></div>
-
         <div id="preview"></div>
 
         <div class="chat-input">
@@ -258,34 +316,35 @@ input,textarea,select {
         </div>
 
         <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap">
-            <label class="small">
-                <input type="file" id="imageFile" accept="image/*" hidden>
-                <button type="button" id="uploadButton">📷 Fotoğraf ekle</button>
-            </label>
+            <input type="file" id="imageFile" accept="image/*" hidden>
+            <button type="button" id="uploadButton">📷 Fotoğraf ekle</button>
+
             <label class="small">
                 <input type="checkbox" id="webSearch">
                 İnternette ara
             </label>
+
             <span id="fileName" class="muted small"></span>
         </div>
     </div>
 </section>
 
-<!-- GÖRSEL OLUŞTURMA -->
 <section id="imagePanel" class="panel">
     <div class="card">
         <h2>🎨 Görsel Oluştur</h2>
         <p class="muted">Nasıl bir görsel istediğini anlat.</p>
+
         <textarea id="imagePrompt" style="width:100%;min-height:120px"
         placeholder="Örneğin: Uzayda uçan sevimli bir robot..."></textarea>
+
         <br><br>
         <button id="makeImage">Görsel Oluştur</button>
+
         <p id="imageNotice" class="muted"></p>
         <div id="imageResult"></div>
     </div>
 </section>
 
-<!-- SATRANÇ -->
 <section id="chessPanel" class="panel">
     <div class="card">
         <h2>♟️ DenizAI Satranç</h2>
@@ -336,9 +395,7 @@ input,textarea,select {
 <script>
 const $ = id => document.getElementById(id);
 
-/* -------------------------
-   SEKME SİSTEMİ
-------------------------- */
+/* SEKME SİSTEMİ */
 
 document.querySelectorAll(".side-button[data-panel]").forEach(button => {
     button.addEventListener("click", () => {
@@ -358,9 +415,7 @@ document.querySelectorAll(".side-button[data-panel]").forEach(button => {
     });
 });
 
-/* -------------------------
-   SOHBET SİSTEMİ
-------------------------- */
+/* SOHBET SİSTEMİ */
 
 let chats = JSON.parse(localStorage.getItem("denizai_chats") || "[]");
 let currentChat = null;
@@ -431,7 +486,6 @@ function renderChat() {
 }
 
 $("newChatButton").onclick = createChat;
-
 $("uploadButton").onclick = () => $("imageFile").click();
 
 $("imageFile").addEventListener("change", event => {
@@ -459,7 +513,6 @@ async function sendMessage() {
     const text = $("message").value.trim();
 
     if(!text && !selectedImage) return;
-
     if(!currentChat) createChat();
 
     const userMessage = {
@@ -541,9 +594,7 @@ $("message").addEventListener("keydown", event => {
     }
 });
 
-/* -------------------------
-   GÖRSEL OLUŞTURMA
-------------------------- */
+/* GÖRSEL OLUŞTURMA */
 
 $("makeImage").onclick = async () => {
     const prompt = $("imagePrompt").value.trim();
@@ -593,9 +644,7 @@ $("makeImage").onclick = async () => {
     $("makeImage").disabled = false;
 };
 
-/* -------------------------
-   SATRANÇ
-------------------------- */
+/* SATRANÇ */
 
 const chess = new Chess();
 
@@ -614,6 +663,8 @@ let waitingForEngine = false;
 function getSquareName(row,col) {
     return "abcdefgh"[col] + (8-row);
 }
+
+/* TAHTAYI ÇİZ */
 
 function renderBoard() {
     const board = chess.board();
@@ -634,7 +685,8 @@ function renderBoard() {
 
             const square = document.createElement("div");
 
-            square.className = "square " + ((row+col)%2===0 ? "light" : "dark");
+            // a1 koyu, h1 açık olacak şekilde kareleri renklendir.
+            square.className = "square " + ((row+col)%2===0 ? "dark" : "light");
 
             if(selectedSquare === squareName) {
                 square.classList.add("selected");
@@ -644,12 +696,22 @@ function renderBoard() {
                 square.classList.add("lastmove");
             }
 
-            if(legalMoves.some(m => m.to === squareName)) {
+            const possibleMove = legalMoves.some(m => m.to === squareName);
+
+            if(possibleMove) {
                 square.classList.add("possible");
+                if(piece) square.classList.add("has-piece");
             }
 
             if(piece) {
-                square.textContent = pieces[piece.color + piece.type];
+                const pieceElement = document.createElement("span");
+
+                pieceElement.className =
+                    "piece " + (piece.color === "w" ? "white-piece" : "black-piece");
+
+                pieceElement.textContent = pieces[piece.color + piece.type];
+
+                square.appendChild(pieceElement);
             }
 
             square.onclick = () => handleSquareClick(squareName);
@@ -660,6 +722,8 @@ function renderBoard() {
 
     renderChessInfo();
 }
+
+/* TAŞ SEÇİMİ VE HAMLE */
 
 function handleSquareClick(square) {
     if(waitingForEngine || chess.game_over()) return;
@@ -682,6 +746,7 @@ function handleSquareClick(square) {
 
     if(piece && piece.color === chess.turn()) {
         selectedSquare = square;
+
         legalMoves = chess.moves({
             square:square,
             verbose:true
@@ -723,6 +788,8 @@ function makeMove(from,to) {
     }
 }
 
+/* OYUN DURUMU */
+
 function renderChessInfo() {
     let status = "";
 
@@ -743,7 +810,6 @@ function renderChessInfo() {
     $("chessStatus").textContent = status;
 
     const history = chess.history();
-
     let html = "";
 
     for(let i=0;i<history.length;i+=2) {
@@ -752,6 +818,8 @@ function renderChessInfo() {
 
     $("moveHistory").innerHTML = html || "Henüz hamle yapılmadı.";
 }
+
+/* YENİ OYUN */
 
 function newChessGame() {
     chess.reset();
@@ -768,9 +836,7 @@ function newChessGame() {
     }
 }
 
-/* -------------------------
-   STOCKFISH 19 MOTORU
-------------------------- */
+/* STOCKFISH */
 
 function loadEngine() {
     if(engine) return;
@@ -848,9 +914,7 @@ function computerMove() {
     engine.postMessage("go depth " + depth);
 }
 
-/* -------------------------
-   SATRANÇ KONTROLLERİ
-------------------------- */
+/* SATRANÇ KONTROLLERİ */
 
 $("newGame").onclick = newChessGame;
 
@@ -866,8 +930,8 @@ $("undoMove").onclick = () => {
     selectedSquare = null;
     legalMoves = [];
 
-    const history = chess.history();
-    lastMove = history.length ? chess.history({verbose:true}).slice(-1)[0] : null;
+    const history = chess.history({verbose:true});
+    lastMove = history.length ? history[history.length-1] : null;
 
     renderBoard();
 };
@@ -882,11 +946,7 @@ $("gameMode").onchange = () => {
 $("humanColor").onchange = newChessGame;
 $("difficulty").onchange = () => {};
 
-newChessGame();
-
-/* -------------------------
-   SUNUCU DURUMU
-------------------------- */
+/* SUNUCU DURUMU */
 
 async function checkServer() {
     try {
@@ -917,6 +977,7 @@ if(chats.length) {
 
 renderHistory();
 renderChat();
+newChessGame();
 
 </script>
 </body>
